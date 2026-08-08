@@ -1,0 +1,56 @@
+import express, { Application, Request, Response, NextFunction } from 'express';
+import cors from 'cors';
+
+const app: Application = express();
+
+// ─── Middleware ────────────────────────────────────────────────────────────────
+
+// Parse incoming JSON request bodies
+app.use(express.json());
+
+// Enable Cross-Origin Resource Sharing
+app.use(cors());
+
+// ─── Routes ───────────────────────────────────────────────────────────────────
+
+/**
+ * Health Check
+ * GET /api/health
+ * Used to verify the server is up and reachable.
+ */
+app.get('/api/health', (_req: Request, res: Response) => {
+  res.status(200).json({
+    success: true,
+    message: 'CarbonTrack API is running',
+  });
+});
+
+// ─── 404 Handler ──────────────────────────────────────────────────────────────
+
+/**
+ * Catch-all for any route not matched above.
+ * Returns a structured 404 response instead of Express's default HTML page.
+ */
+app.use((_req: Request, res: Response) => {
+  res.status(404).json({
+    success: false,
+    message: 'Route not found',
+  });
+});
+
+// ─── Global Error Handler ─────────────────────────────────────────────────────
+
+/**
+ * Basic error handler for Day 1.
+ * Future days will expand this with custom error classes and detailed handling.
+ */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+  console.error('Unhandled error:', err.message);
+  res.status(500).json({
+    success: false,
+    message: 'Internal server error',
+  });
+});
+
+export default app;
