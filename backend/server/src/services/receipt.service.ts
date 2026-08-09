@@ -1,0 +1,330 @@
+import Receipt, { IReceipt } from '../models/Receipt';
+import {
+  prepareItemsWithCarbon,
+  calculateTotalCarbonFromItems,
+  calculateReceiptCarbon,
+} from './carbon.service';
+
+/**
+ * Receipt Creation Data
+ */
+interface CreateReceiptData {
+  userId: string;
+  merchant: string;
+  date: string | Date;
+  total: number;
+  category: string;
+  items: Array<{
+    name: string;
+    quantity: number;
+    price: number;
+    category: string;
+  }>;
+}
+
+/**
+ * Receipt Update Data
+ */
+interface UpdateReceiptData {
+  merchant?: string;
+  date?: string | Date;
+  total?: number;
+  category?: string;
+  items?: Array<{
+    name: string;
+    quantity: number;
+    price: number;
+    category: string;
+  }>;
+}
+
+/**
+ * Pagination Options
+ */
+interface PaginationOptions {
+  page: number;
+  limit: number;
+  category?: string;
+  startDate?: Date;
+  endDate?: Date;
+}
+
+/**
+ * Paginated Receipt Response
+ */
+interface PaginatedReceipts {
+  receipts: IReceipt[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    pages: number;
+  };
+  totalCarbonFootprint: number;
+}
+
+/**
+ * Carbon Summary Statistics
+ */
+interface CarbonSummary {
+  totalCO2: number;
+  receiptCount: number;
+  averageCO2PerReceipt: number;
+  topCategories: Array<{
+    category: string;
+    co2: number;
+    percentage: number;
+  }>;
+  timeline: Array<{
+    date: string;
+    co2: number;
+  }>;
+}
+
+/**
+ * Create a new receipt with carbon footprint calculation
+ */
+export async function createReceipt(data: CreateReceiptData) {
+  // Calculate carbon footprints for items
+  const itemsWithCarbon = prepareItemsWithCarbon(data.items);
+
+  // Calculate total carbon footprint
+  const totalCarbonFootprint = calculateTotalCarbonFromItems(itemsWithCarbon);
+
+  // Create receipt
+  const receipt = await Receipt.create({
+    userId: data.userId,
+    merchant: data.merchant,
+    date: new Date(data.date),
+    total: data.total,
+    category: data.category,
+    items: itemsWithCarbon,
+    totalCarbonFootprint,
+  });
+
+  // Calculate carbon footprint report
+  const carbonFootprint = calculateReceiptCarbon(data.items);
+
+  return {
+    receipt,
+    carbonFootprint,
+  };
+}
+
+/**
+ * Get all receipts for a user with pagination and filtering
+ */
+export async function getUserReceipts(
+  userId: string,
+  options: PaginationOptions
+): Promise<PaginatedReceipts> {
+  const { page, limit, category, startDate, endDate } = options;
+
+  // Build query
+  const query: Record<string, unknown> = { userId };
+
+  if (category) {
+    query.category = category;
+  }
+
+  if (startDate || endDate) {
+    query.date = {};
+    if (startDate) {
+      (query.date as Record<string, unknown>).$gte = startDate;
+    }
+    if (endDate) {
+      (query.date as Record<string, unknown>).$lte = endDate;
+    }
+  }
+
+  // Get total count
+  const total = await Receipt.countDocuments(query);
+
+  // Get paginated receipts
+  const receipts = await Receipt.find(query)
+    .sort({ date: -1 })
+    .skip((page - 1) * limit)
+    .limit(limit);
+
+  // Calculate total carbon footprint for all receipts
+  const allReceipts = await Receipt.find(query);
+  const totalCarbonFootprint = allReceipts.reduce(
+    (sum, receipt) => sum + receipt.totalCarbonFootprint,
+    0
+  );
+
+  return {
+    receipts,
+    pagination: {
+      page,
+      limit,
+      total,
+      pages: Math.ceil(total / limit),
+    },
+    totalCarbonFootprint: Math.round(totalCarbonFootprint * 100) / 100,
+  };
+}
+
+/**
+ * Get a single receipt by ID
+ */
+export async function getReceiptById(receiptId: string, userId: string) {
+  const receipt = await Receipt.findOne({ _id: receiptId, userId });
+
+  if (!receipt) {
+    return null;
+  }
+
+  // Calculate carbon footprint report
+  const carbonFootprint = {
+    totalCO2: receipt.totalCarbonFootprint,
+    itemBreakdown: receipt.items.map((item) => ({
+      name: item.name,
+      category: item.category,
+      quantity: item.quantity,
+      carbonFootprint: item.carbonFootprint,
+    })),
+  };
+
+  return {
+    receipt,
+    carbonFootprint,
+  };
+}
+
+/**
+ * Update a receipt
+ */
+export async function updateReceipt(
+  receiptId: string,
+  userId: string,
+  data: UpdateReceiptData
+) {
+  // Find receipt
+  const receipt = await Receipt.findOne({ _id: receiptId, userId });
+
+  if (!receipt) {
+    return null;
+  }
+
+  // Update fields
+  if (data.merchant !== undefined) receipt.merchant = data.merchant;
+  if (data.date !== undefined) receipt.date = new Date(data.date);
+  if (data.total !== undefined) receipt.total = data.total;
+  if (data.category !== undefined) receipt.category = data.category;
+
+  // If items are updated, recalculate carbon footprints
+  if (data.items) {
+    const itemsWithCarbon = prepareItemsWithCarbon(data.items);
+    receipt.items = itemsWithCarbon;
+    receipt.totalCarbonFootprint = calculateTotalCarbonFromItems(itemsWithCarbon);
+  }
+
+  // Save updated receipt
+  await receipt.save();
+
+  // Calculate carbon footprint report
+  const carbonFootprint = {
+    totalCO2: receipt.totalCarbonFootprint,
+    itemBreakdown: receipt.items.map((item) => ({
+      name: item.name,
+      category: item.category,
+      quantity: item.quantity,
+      carbonFootprint: item.carbonFootprint,
+    })),
+  };
+
+  return {
+    receipt,
+    carbonFootprint,
+  };
+}
+
+/**
+ * Delete a receipt
+ */
+export async function deleteReceipt(receiptId: string, userId: string): Promise<boolean> {
+  const result = await Receipt.deleteOne({ _id: receiptId, userId });
+  return result.deletedCount > 0;
+}
+
+/**
+ * Get carbon summary statistics for a user
+ */
+export async function getCarbonSummary(
+  userId: string,
+  period: 'week' | 'month' | 'year' | 'all' = 'month'
+): Promise<CarbonSummary> {
+  // Calculate date range based on period
+  const now = new Date();
+  let startDate: Date | undefined;
+
+  switch (period) {
+    case 'week':
+      startDate = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+      break;
+    case 'month':
+      startDate = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+      break;
+    case 'year':
+      startDate = new Date(now.getTime() - 365 * 24 * 60 * 60 * 1000);
+      break;
+    case 'all':
+      startDate = undefined;
+      break;
+  }
+
+  // Build query
+  const query: Record<string, unknown> = { userId };
+  if (startDate) {
+    query.date = { $gte: startDate };
+  }
+
+  // Get all receipts for the period
+  const receipts = await Receipt.find(query);
+
+  // Calculate total CO2
+  const totalCO2 = receipts.reduce((sum, r) => sum + r.totalCarbonFootprint, 0);
+
+  // Calculate average CO2 per receipt
+  const receiptCount = receipts.length;
+  const averageCO2PerReceipt = receiptCount > 0 ? totalCO2 / receiptCount : 0;
+
+  // Calculate top categories
+  const categoryMap = new Map<string, number>();
+  receipts.forEach((receipt) => {
+    const current = categoryMap.get(receipt.category) || 0;
+    categoryMap.set(receipt.category, current + receipt.totalCarbonFootprint);
+  });
+
+  const topCategories = Array.from(categoryMap.entries())
+    .map(([category, co2]) => ({
+      category,
+      co2: Math.round(co2 * 100) / 100,
+      percentage: totalCO2 > 0 ? Math.round((co2 / totalCO2) * 10000) / 100 : 0,
+    }))
+    .sort((a, b) => b.co2 - a.co2);
+
+  // Calculate timeline (group by date)
+  const timelineMap = new Map<string, number>();
+  receipts.forEach((receipt) => {
+    const dateKey = receipt.date.toISOString().split('T')[0];
+    const current = timelineMap.get(dateKey) || 0;
+    timelineMap.set(dateKey, current + receipt.totalCarbonFootprint);
+  });
+
+  const timeline = Array.from(timelineMap.entries())
+    .map(([date, co2]) => ({
+      date,
+      co2: Math.round(co2 * 100) / 100,
+    }))
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  return {
+    totalCO2: Math.round(totalCO2 * 100) / 100,
+    receiptCount,
+    averageCO2PerReceipt: Math.round(averageCO2PerReceipt * 100) / 100,
+    topCategories,
+    timeline,
+  };
+}

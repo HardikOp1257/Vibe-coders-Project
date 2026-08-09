@@ -2,6 +2,7 @@ import express, { Application, Request, Response, NextFunction } from 'express';
 import cors from 'cors';
 import authRoutes from './routes/auth.routes';
 import userRoutes from './routes/user.routes';
+import receiptRoutes from './routes/receipt.routes';
 
 const app: Application = express();
 
@@ -39,6 +40,17 @@ app.use('/api/auth', authRoutes);
  * GET /api/users/me - Get current user profile (protected)
  */
 app.use('/api/users', userRoutes);
+
+/**
+ * Receipt Routes (Day 3)
+ * POST /api/receipts - Create new receipt (protected)
+ * GET /api/receipts - Get all user receipts (protected)
+ * GET /api/receipts/:id - Get single receipt (protected)
+ * PUT /api/receipts/:id - Update receipt (protected)
+ * DELETE /api/receipts/:id - Delete receipt (protected)
+ * GET /api/receipts/stats/summary - Get carbon summary (protected)
+ */
+app.use('/api/receipts', receiptRoutes);
 
 // ─── 404 Handler ──────────────────────────────────────────────────────────────
 

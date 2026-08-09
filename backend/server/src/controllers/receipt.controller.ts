@@ -1,0 +1,405 @@
+import { Request, Response } from 'express';
+import {
+  createReceipt,
+  getUserReceipts,
+  getReceiptById,
+  updateReceipt,
+  deleteReceipt,
+  getCarbonSummary,
+} from '../services/receipt.service';
+
+/**
+ * Create Receipt
+ * POST /api/receipts
+ * Creates a new receipt with carbon footprint calculation
+ */
+export async function create(req: Request, res: Response): Promise<void> {
+  try {
+    const userId = req.user?.id;
+
+    if (!userId) {
+      res.status(401).json({
+        success: false,
+        message: 'Unauthorized',
+      });
+      return;
+    }
+
+    const { merchant, date, total, category, items } = req.body;
+
+    // Basic validation
+    if (!merchant || !date || total === undefined || !category || !items) {
+      res.status(400).json({
+        success: false,
+        message: 'Please provide merchant, date, total, category, and items',
+      });
+      return;
+    }
+
+    // Validate total
+    if (typeof total !== 'number' || total < 0) {
+      res.status(400).json({
+        success: false,
+        message: 'Total must be a non-negative number',
+      });
+      return;
+    }
+
+    // Validate items array
+    if (!Array.isArray(items) || items.length === 0) {
+      res.status(400).json({
+        success: false,
+        message: 'Receipt must contain at least one item',
+      });
+      return;
+    }
+
+    // Validate each item
+    for (const item of items) {
+      if (!item.name || !item.category) {
+        res.status(400).json({
+          success: false,
+          message: 'Each item must have a name and category',
+        });
+        return;
+      }
+
+      if (typeof item.quantity !== 'number' || item.quantity <= 0) {
+        res.status(400).json({
+          success: false,
+          message: 'Item quantity must be greater than 0',
+        });
+        return;
+      }
+
+      if (typeof item.price !== 'number' || item.price < 0) {
+        res.status(400).json({
+          success: false,
+          message: 'Item price cannot be negative',
+        });
+        return;
+      }
+    }
+
+    // Create receipt
+    const result = await createReceipt({
+      userId,
+      merchant,
+      date,
+      total,
+      category,
+      items,
+    });
+
+    res.status(201).json({
+      success: true,
+      message: 'Receipt created successfully',
+      data: result,
+    });
+  } catch (error) {
+    console.error('Create receipt error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'An error occurred while creating receipt',
+    });
+  }
+}
+
+/**
+ * Get All User Receipts
+ * GET /api/receipts
+ * Returns paginated list of user's receipts with filtering options
+ */
+export async function getAll(req: Request, res: Response): Promise<void> {
+  try {
+    const userId = req.user?.id;
+
+    if (!userId) {
+      res.status(401).json({
+        success: false,
+        message: 'Unauthorized',
+      });
+      return;
+    }
+
+    // Parse pagination parameters
+    const page = parseInt(req.query.page as string) || 1;
+    const limit = parseInt(req.query.limit as string) || 10;
+
+    // Parse filter parameters
+    const category = req.query.category as string | undefined;
+    const startDate = req.query.startDate
+      ? new Date(req.query.startDate as string)
+      : undefined;
+    const endDate = req.query.endDate ? new Date(req.query.endDate as string) : undefined;
+
+    // Validate pagination
+    if (page < 1 || limit < 1) {
+      res.status(400).json({
+        success: false,
+        message: 'Page and limit must be positive numbers',
+      });
+      return;
+    }
+
+    // Get receipts
+    const result = await getUserReceipts(userId, {
+      page,
+      limit,
+      category,
+      startDate,
+      endDate,
+    });
+
+    res.status(200).json({
+      success: true,
+      data: result,
+    });
+  } catch (error) {
+    console.error('Get receipts error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'An error occurred while fetching receipts',
+    });
+  }
+}
+
+/**
+ * Get Single Receipt
+ * GET /api/receipts/:id
+ * Returns a single receipt with carbon footprint details
+ */
+export async function getOne(req: Request, res: Response): Promise<void> {
+  try {
+    const userId = req.user?.id;
+
+    if (!userId) {
+      res.status(401).json({
+        success: false,
+        message: 'Unauthorized',
+      });
+      return;
+    }
+
+    const receiptId = req.params.id;
+
+    // Get receipt
+    const result = await getReceiptById(receiptId, userId);
+
+    if (!result) {
+      res.status(404).json({
+        success: false,
+        message: 'Receipt not found',
+      });
+      return;
+    }
+
+    res.status(200).json({
+      success: true,
+      data: result,
+    });
+  } catch (error) {
+    console.error('Get receipt error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'An error occurred while fetching receipt',
+    });
+  }
+}
+
+/**
+ * Update Receipt
+ * PUT /api/receipts/:id
+ * Updates a receipt and recalculates carbon footprint if items changed
+ */
+export async function update(req: Request, res: Response): Promise<void> {
+  try {
+    const userId = req.user?.id;
+
+    if (!userId) {
+      res.status(401).json({
+        success: false,
+        message: 'Unauthorized',
+      });
+      return;
+    }
+
+    const receiptId = req.params.id;
+    const { merchant, date, total, category, items } = req.body;
+
+    // Validate if any field is provided
+    if (!merchant && !date && total === undefined && !category && !items) {
+      res.status(400).json({
+        success: false,
+        message: 'Please provide at least one field to update',
+      });
+      return;
+    }
+
+    // Validate total if provided
+    if (total !== undefined && (typeof total !== 'number' || total < 0)) {
+      res.status(400).json({
+        success: false,
+        message: 'Total must be a non-negative number',
+      });
+      return;
+    }
+
+    // Validate items if provided
+    if (items !== undefined) {
+      if (!Array.isArray(items) || items.length === 0) {
+        res.status(400).json({
+          success: false,
+          message: 'Receipt must contain at least one item',
+        });
+        return;
+      }
+
+      for (const item of items) {
+        if (!item.name || !item.category) {
+          res.status(400).json({
+            success: false,
+            message: 'Each item must have a name and category',
+          });
+          return;
+        }
+
+        if (typeof item.quantity !== 'number' || item.quantity <= 0) {
+          res.status(400).json({
+            success: false,
+            message: 'Item quantity must be greater than 0',
+          });
+          return;
+        }
+
+        if (typeof item.price !== 'number' || item.price < 0) {
+          res.status(400).json({
+            success: false,
+            message: 'Item price cannot be negative',
+          });
+          return;
+        }
+      }
+    }
+
+    // Update receipt
+    const result = await updateReceipt(receiptId, userId, {
+      merchant,
+      date,
+      total,
+      category,
+      items,
+    });
+
+    if (!result) {
+      res.status(404).json({
+        success: false,
+        message: 'Receipt not found or you do not have permission to update it',
+      });
+      return;
+    }
+
+    res.status(200).json({
+      success: true,
+      message: 'Receipt updated successfully',
+      data: result,
+    });
+  } catch (error) {
+    console.error('Update receipt error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'An error occurred while updating receipt',
+    });
+  }
+}
+
+/**
+ * Delete Receipt
+ * DELETE /api/receipts/:id
+ * Deletes a receipt (only if user is owner)
+ */
+export async function remove(req: Request, res: Response): Promise<void> {
+  try {
+    const userId = req.user?.id;
+
+    if (!userId) {
+      res.status(401).json({
+        success: false,
+        message: 'Unauthorized',
+      });
+      return;
+    }
+
+    const receiptId = req.params.id;
+
+    // Delete receipt
+    const deleted = await deleteReceipt(receiptId, userId);
+
+    if (!deleted) {
+      res.status(404).json({
+        success: false,
+        message: 'Receipt not found or you do not have permission to delete it',
+      });
+      return;
+    }
+
+    res.status(200).json({
+      success: true,
+      message: 'Receipt deleted successfully',
+    });
+  } catch (error) {
+    console.error('Delete receipt error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'An error occurred while deleting receipt',
+    });
+  }
+}
+
+/**
+ * Get Carbon Summary
+ * GET /api/receipts/stats/summary
+ * Returns carbon footprint statistics for the user
+ */
+export async function getSummary(req: Request, res: Response): Promise<void> {
+  try {
+    const userId = req.user?.id;
+
+    if (!userId) {
+      res.status(401).json({
+        success: false,
+        message: 'Unauthorized',
+      });
+      return;
+    }
+
+    // Parse period parameter
+    const period = (req.query.period as string) || 'month';
+    const validPeriods = ['week', 'month', 'year', 'all'];
+
+    if (!validPeriods.includes(period)) {
+      res.status(400).json({
+        success: false,
+        message: 'Period must be one of: week, month, year, all',
+      });
+      return;
+    }
+
+    // Get summary
+    const summary = await getCarbonSummary(
+      userId,
+      period as 'week' | 'month' | 'year' | 'all'
+    );
+
+    res.status(200).json({
+      success: true,
+      data: summary,
+    });
+  } catch (error) {
+    console.error('Get carbon summary error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'An error occurred while fetching carbon summary',
+    });
+  }
+}
