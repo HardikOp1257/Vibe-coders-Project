@@ -1,5 +1,7 @@
 import express, { Application, Request, Response, NextFunction } from 'express';
 import cors from 'cors';
+import authRoutes from './routes/auth.routes';
+import userRoutes from './routes/user.routes';
 
 const app: Application = express();
 
@@ -24,6 +26,19 @@ app.get('/api/health', (_req: Request, res: Response) => {
     message: 'CarbonTrack API is running',
   });
 });
+
+/**
+ * Authentication Routes
+ * POST /api/auth/register - Register new user
+ * POST /api/auth/login - Login user
+ */
+app.use('/api/auth', authRoutes);
+
+/**
+ * User Routes
+ * GET /api/users/me - Get current user profile (protected)
+ */
+app.use('/api/users', userRoutes);
 
 // ─── 404 Handler ──────────────────────────────────────────────────────────────
 
