@@ -358,6 +358,45 @@ async function runTests() {
     }
 
     {
+      const { res } = await fetchJson(`${base}/api/dashboard/summary`);
+      record('Day 9: unauthenticated dashboard summary returns 401', res.status === 401);
+    }
+
+    {
+      const { res, body } = await fetchJson(`${base}/api/dashboard/summary`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      record(
+        'Day 9: dashboard summary returns user metrics',
+        res.status === 200 && body.data?.totalReceipts === 1 &&
+          body.data?.totalCarbonFootprint === 3.8 && body.data?.totalItems === 1 &&
+          body.data?.currentMonthCarbon === 3.8
+      );
+    }
+
+    {
+      const { res, body } = await fetchJson(`${base}/api/dashboard/monthly`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const months = body.data?.months || [];
+      const august = months.find((entry) => entry.month === '2026-08');
+      record(
+        'Day 9: dashboard monthly data includes calendar buckets',
+        res.status === 200 && months.length === 12 && august?.carbonFootprint === 3.8 && august?.receiptCount === 1
+      );
+    }
+
+    {
+      const { res, body } = await fetchJson(`${base}/api/dashboard/categories`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      record(
+        'Day 9: dashboard categories aggregate item carbon',
+        res.status === 200 && body.data?.categories?.some((entry) => entry.category === 'dairy' && entry.carbonFootprint === 3.8)
+      );
+    }
+
+    {
       const { res, body } = await fetchJson(`${base}/api/receipts/stats/categories`, {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -372,6 +411,13 @@ async function runTests() {
         headers: { Authorization: `Bearer ${token}` },
       });
       record('Day 6: invalid receipt ID returns 404', res.status === 404);
+    }
+
+    {
+      const { res } = await fetchJson(`${base}/api/receipts?startDate=not-a-date`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      record('Day 9: invalid history date filter returns 400', res.status === 400);
     }
 
     // ─── Day 4/5: OCR upload and carbon matching tests ───
@@ -557,6 +603,13 @@ async function runTests() {
         headers: { Authorization: `Bearer ${token}` },
       });
       record('Day 6: user statistics exclude another user', res.status === 200 && body.data?.receiptCount === 2 && body.data?.totalSpent === 19);
+    }
+
+    {
+      const { res, body } = await fetchJson(`${base}/api/dashboard/summary`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      record('Day 9: dashboard statistics exclude another user', res.status === 200 && body.data?.totalReceipts === 2 && body.data?.totalCarbonFootprint === 7.6);
     }
 
   } catch (err) {

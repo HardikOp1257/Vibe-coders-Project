@@ -9,6 +9,9 @@ import {
   getCarbonSummary,
   getMonthlyCarbon,
   getCategoryCarbon,
+  getDashboardSummary,
+  getDashboardMonthly,
+  getDashboardCategories,
 } from '../services/receipt.service';
 import { extractReceiptFromImage } from '../services/ocr.service';
 import { validateAndNormalizeOcrData } from '../utils/ocr-validator';
@@ -235,6 +238,22 @@ export async function getAll(req: Request, res: Response): Promise<void> {
       ? new Date(req.query.startDate as string)
       : undefined;
     const endDate = req.query.endDate ? new Date(req.query.endDate as string) : undefined;
+
+    if ((startDate && Number.isNaN(startDate.getTime())) || (endDate && Number.isNaN(endDate.getTime()))) {
+      res.status(400).json({
+        success: false,
+        message: 'startDate and endDate must be valid dates',
+      });
+      return;
+    }
+
+    if (startDate && endDate && startDate > endDate) {
+      res.status(400).json({
+        success: false,
+        message: 'startDate must not be after endDate',
+      });
+      return;
+    }
 
     // Validate pagination
     if (page < 1 || limit < 1) {
@@ -536,5 +555,47 @@ export async function getCategories(req: Request, res: Response): Promise<void> 
   } catch (error) {
     console.error('Get category carbon error:', error);
     res.status(500).json({ success: false, message: 'An error occurred while fetching category carbon data' });
+  }
+}
+
+export async function getDashboardSummaryData(req: Request, res: Response): Promise<void> {
+  try {
+    const userId = req.user?.id;
+    if (!userId) {
+      res.status(401).json({ success: false, message: 'Unauthorized' });
+      return;
+    }
+    res.status(200).json({ success: true, data: await getDashboardSummary(userId) });
+  } catch (error) {
+    console.error('Get dashboard summary error:', error);
+    res.status(500).json({ success: false, message: 'An error occurred while fetching dashboard summary' });
+  }
+}
+
+export async function getDashboardMonthlyData(req: Request, res: Response): Promise<void> {
+  try {
+    const userId = req.user?.id;
+    if (!userId) {
+      res.status(401).json({ success: false, message: 'Unauthorized' });
+      return;
+    }
+    res.status(200).json({ success: true, data: { months: await getDashboardMonthly(userId) } });
+  } catch (error) {
+    console.error('Get dashboard monthly error:', error);
+    res.status(500).json({ success: false, message: 'An error occurred while fetching dashboard monthly data' });
+  }
+}
+
+export async function getDashboardCategoryData(req: Request, res: Response): Promise<void> {
+  try {
+    const userId = req.user?.id;
+    if (!userId) {
+      res.status(401).json({ success: false, message: 'Unauthorized' });
+      return;
+    }
+    res.status(200).json({ success: true, data: { categories: await getDashboardCategories(userId) } });
+  } catch (error) {
+    console.error('Get dashboard categories error:', error);
+    res.status(500).json({ success: false, message: 'An error occurred while fetching dashboard categories' });
   }
 }

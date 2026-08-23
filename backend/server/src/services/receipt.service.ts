@@ -87,6 +87,16 @@ interface CarbonSummary {
   }>;
 }
 
+interface DashboardSummary {
+  totalReceipts: number;
+  totalCarbonFootprint: number;
+  averageCarbonPerReceipt: number;
+  totalItems: number;
+  currentMonthCarbon: number;
+  previousMonthCarbon: number;
+  carbonChangePercentage: number;
+}
+
 /**
  * Create a receipt from OCR-extracted data with carbon footprint calculation.
  * Reuses the existing createReceipt pipeline.
@@ -401,6 +411,81 @@ export function aggregateMonthlyCarbon(
 export async function getCategoryCarbon(userId: string) {
   const receipts = await Receipt.find({ userId }).select('category totalCarbonFootprint');
   return aggregateCategoryCarbon(receipts);
+}
+
+/** Build calendar-based dashboard metrics for one user. */
+export async function getDashboardSummary(userId: string): Promise<DashboardSummary> {
+  const receipts = await Receipt.find({ userId }).select('date totalCarbonFootprint items');
+  const now = new Date();
+  const currentStart = new Date(now.getFullYear(), now.getMonth(), 1);
+  const nextMonthStart = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+  const previousStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+  const totalCarbon = receipts.reduce((sum, receipt) => sum + receipt.totalCarbonFootprint, 0);
+  const currentCarbon = receipts
+    .filter((receipt) => receipt.date >= currentStart && receipt.date < nextMonthStart)
+    .reduce((sum, receipt) => sum + receipt.totalCarbonFootprint, 0);
+  const previousCarbon = receipts
+    .filter((receipt) => receipt.date >= previousStart && receipt.date < currentStart)
+    .reduce((sum, receipt) => sum + receipt.totalCarbonFootprint, 0);
+  const change = previousCarbon > 0
+    ? ((currentCarbon - previousCarbon) / previousCarbon) * 100
+    : currentCarbon > 0 ? 100 : 0;
+
+  return {
+    totalReceipts: receipts.length,
+    totalCarbonFootprint: roundMetric(totalCarbon),
+    averageCarbonPerReceipt: roundMetric(receipts.length ? totalCarbon / receipts.length : 0),
+    totalItems: receipts.reduce((sum, receipt) => sum + receipt.items.length, 0),
+    currentMonthCarbon: roundMetric(currentCarbon),
+    previousMonthCarbon: roundMetric(previousCarbon),
+    carbonChangePercentage: roundMetric(change),
+  };
+}
+
+/** Get the last twelve calendar months, including months with no receipts. */
+export async function getDashboardMonthly(userId: string) {
+  const receipts = await Receipt.find({ userId }).select('date totalCarbonFootprint');
+  const now = new Date();
+  const buckets = new Map<string, { carbonFootprint: number; receiptCount: number }>();
+  for (let offset = 11; offset >= 0; offset -= 1) {
+    const date = new Date(now.getFullYear(), now.getMonth() - offset, 1);
+    buckets.set(formatMonth(date), { carbonFootprint: 0, receiptCount: 0 });
+  }
+  for (const receipt of receipts) {
+    const month = formatMonth(receipt.date);
+    const bucket = buckets.get(month);
+    if (bucket) {
+      bucket.carbonFootprint += receipt.totalCarbonFootprint;
+      bucket.receiptCount += 1;
+    }
+  }
+  return Array.from(buckets.entries()).map(([month, values]) => ({
+    month,
+    carbonFootprint: roundMetric(values.carbonFootprint),
+    receiptCount: values.receiptCount,
+  }));
+}
+
+/** Aggregate carbon by the stored product category on receipt items. */
+export async function getDashboardCategories(userId: string) {
+  const receipts = await Receipt.find({ userId }).select('items');
+  const categories = new Map<string, number>();
+  for (const receipt of receipts) {
+    for (const item of receipt.items) {
+      categories.set(item.category, (categories.get(item.category) ?? 0) + item.carbonFootprint);
+    }
+  }
+  return Array.from(categories.entries())
+    .map(([category, carbonFootprint]) => ({ category, carbonFootprint: roundMetric(carbonFootprint) }))
+    .sort((left, right) => right.carbonFootprint - left.carbonFootprint);
+}
+
+function formatMonth(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function roundMetric(value: number): number {
+  return Math.round(value * 100) / 100;
 }
 
 export function aggregateCategoryCarbon(

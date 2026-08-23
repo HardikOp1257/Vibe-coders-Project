@@ -3,6 +3,7 @@ import cors from 'cors';
 import authRoutes from './routes/auth.routes';
 import userRoutes from './routes/user.routes';
 import receiptRoutes from './routes/receipt.routes';
+import dashboardRoutes from './routes/dashboard.routes';
 import { AppError } from './utils/app-error';
 
 const app: Application = express();
@@ -53,6 +54,7 @@ app.use('/api/users', userRoutes);
  * GET /api/receipts/stats/summary - Get carbon summary (protected)
  */
 app.use('/api/receipts', receiptRoutes);
+app.use('/api/dashboard', dashboardRoutes);
 
 // ─── 404 Handler ──────────────────────────────────────────────────────────────
 

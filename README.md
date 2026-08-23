@@ -23,6 +23,8 @@ Tesseract OCR
 - Receipt history and receipt details
 - Dashboard summary, monthly, and category statistics
 
+Dashboard endpoints are authenticated and available at `/api/dashboard/summary`, `/api/dashboard/monthly`, and `/api/dashboard/categories`. Receipt history and details are available at `/api/receipts` and `/api/receipts/:id`.
+
 ## Local Setup
 
 1. Install Node.js 20 or newer, Python 3.11 or newer, and Tesseract OCR.
