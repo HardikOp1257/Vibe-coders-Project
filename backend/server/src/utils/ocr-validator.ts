@@ -5,6 +5,7 @@
 export interface OcrExtractedItem {
   name: string;
   quantity: number;
+  quantityEstimated: boolean;
   price: number;
   category: string;
 }
@@ -139,6 +140,7 @@ export function validateAndNormalizeOcrData(raw: unknown): NormalizedReceiptData
 
       const row = item as Record<string, unknown>;
       const name = sanitizeString(row.name, `items[${index}].name`);
+      const quantityEstimated = row.quantity === undefined;
       const quantity = row.quantity !== undefined
         ? sanitizeNumber(row.quantity, `items[${index}].quantity`, 0.01)
         : 1;
@@ -149,7 +151,7 @@ export function validateAndNormalizeOcrData(raw: unknown): NormalizedReceiptData
         ? sanitizeString(row.category, `items[${index}].category`).toLowerCase()
         : 'other';
 
-      items.push({ name, quantity, price, category });
+      items.push({ name, quantity, quantityEstimated, price, category });
     } catch {
       // Ignore malformed rows while preserving valid receipt items.
     }

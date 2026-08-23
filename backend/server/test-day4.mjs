@@ -320,7 +320,7 @@ async function runTests() {
       record('Day 3: GET /api/receipts/stats/summary', res.status === 200 && body.data?.receiptCount >= 1);
     }
 
-    // ─── Day 4: Upload tests ───
+    // ─── Day 4/5: OCR upload and carbon matching tests ───
     {
       const { res, body } = await fetchJson(`${base}/api/receipts/upload`, {
         method: 'POST',
@@ -341,12 +341,18 @@ async function runTests() {
         body: form.body,
       });
       record(
-        'Day 4: valid image upload + OCR + carbon',
+        'Day 4/5: valid image upload + OCR + carbon matching',
         res.status === 201 &&
           body.success === true &&
           body.data?.receipt?.merchant === 'Example Store' &&
           body.data?.carbonFootprint?.totalCO2 > 0 &&
-          body.data?.ocr?.items?.length >= 1
+          body.data?.ocr?.items?.length >= 1 &&
+          body.data?.receipt?.items?.[0]?.normalizedName === 'milk' &&
+          body.data?.receipt?.items?.[0]?.matchedProduct === 'milk' &&
+          body.data?.receipt?.items?.[0]?.category === 'dairy' &&
+          body.data?.receipt?.items?.[0]?.carbonFactor === 1.9 &&
+          body.data?.receipt?.items?.[0]?.matchingConfidence > 0 &&
+          body.data?.receipt?.items?.[0]?.quantityEstimated === false
       );
     }
 

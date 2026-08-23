@@ -5,9 +5,15 @@ import mongoose, { Document, Schema } from 'mongoose';
  */
 export interface IReceiptItem {
   name: string;
+  normalizedName: string;
   quantity: number;
+  quantityEstimated: boolean;
+  unit: string;
   price: number;
   category: string;
+  matchedProduct: string;
+  carbonFactor: number;
+  matchingConfidence: number;
   carbonFootprint: number; // kg CO2e
 }
 
@@ -37,11 +43,14 @@ const receiptItemSchema = new Schema<IReceiptItem>(
       required: [true, 'Item name is required'],
       trim: true,
     },
+    normalizedName: { type: String, required: true, trim: true },
     quantity: {
       type: Number,
       required: [true, 'Item quantity is required'],
       min: [0.01, 'Quantity must be greater than 0'],
     },
+    quantityEstimated: { type: Boolean, required: true, default: false },
+    unit: { type: String, required: true, default: 'unit', trim: true },
     price: {
       type: Number,
       required: [true, 'Item price is required'],
@@ -53,6 +62,9 @@ const receiptItemSchema = new Schema<IReceiptItem>(
       trim: true,
       lowercase: true,
     },
+    matchedProduct: { type: String, required: true, trim: true },
+    carbonFactor: { type: Number, required: true, min: 0 },
+    matchingConfidence: { type: Number, required: true, min: 0, max: 1 },
     carbonFootprint: {
       type: Number,
       required: true,

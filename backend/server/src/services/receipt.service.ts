@@ -19,6 +19,8 @@ interface CreateReceiptData {
     quantity: number;
     price: number;
     category: string;
+    quantityEstimated?: boolean;
+    unit?: string;
   }>;
 }
 
@@ -35,6 +37,8 @@ interface UpdateReceiptData {
     quantity: number;
     price: number;
     category: string;
+    quantityEstimated?: boolean;
+    unit?: string;
   }>;
 }
 
