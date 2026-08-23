@@ -58,3 +58,43 @@ def test_mock_image_extraction_returns_existing_contract(monkeypatch) -> None:
     assert data["analytics"]["itemCount"] == 1
     assert data["analytics"]["quantityTotal"] == 2
     assert data["analytics"]["extractionSuccess"] is True
+
+
+def test_oversized_image_returns_structured_error(monkeypatch) -> None:
+    from ocr import extractor
+
+    monkeypatch.setattr(extractor, "MAX_FILE_SIZE", 1)
+    response = client.post(
+        "/ocr/extract",
+        files={"image": ("receipt.png", b"12", "image/png")},
+    )
+
+    assert response.status_code == 400
+    assert response.json()["detail"]["code"] == "FILE_TOO_LARGE"
+
+
+def test_empty_ocr_output_returns_extraction_error(monkeypatch) -> None:
+    from ocr import extractor
+
+    monkeypatch.setattr(extractor, "MOCK_MODE", False)
+    monkeypatch.setattr(extractor, "preprocess_image", lambda image: image)
+
+    class FakeTesseract:
+        class pytesseract:
+            tesseract_cmd = "tesseract"
+
+        @staticmethod
+        def image_to_string(_image):
+            return ""
+
+    monkeypatch.setitem(__import__("sys").modules, "pytesseract", FakeTesseract)
+    image = Image.new("RGB", (10, 10), "white")
+    buffer = io.BytesIO()
+    image.save(buffer, format="PNG")
+    response = client.post(
+        "/ocr/extract",
+        files={"image": ("receipt.png", buffer.getvalue(), "image/png")},
+    )
+
+    assert response.status_code == 422
+    assert response.json()["detail"]["code"] == "OCR_NO_TEXT"
