@@ -6,7 +6,7 @@ import io
 import os
 from typing import Any
 
-from PIL import Image, UnidentifiedImageError
+from PIL import Image, ImageEnhance, ImageFilter, UnidentifiedImageError
 
 from .parser import parse_receipt_text
 
@@ -85,6 +85,19 @@ def _mock_extract() -> dict[str, Any]:
     }
 
 
+def preprocess_image(image: Image.Image) -> Image.Image:
+    """Apply conservative preprocessing that improves receipt text contrast."""
+    if image.mode not in ("RGB", "L"):
+        image = image.convert("RGB")
+    width, height = image.size
+    if width < 1200:
+        scale = 1200 / max(width, 1)
+        image = image.resize((1200, max(1, int(height * scale))), Image.Resampling.LANCZOS)
+    grayscale = image.convert("L")
+    enhanced = ImageEnhance.Contrast(grayscale).enhance(1.5)
+    return enhanced.filter(ImageFilter.SHARPEN)
+
+
 def extract_receipt_data(content: bytes, content_type: str | None) -> dict[str, Any]:
     """Validate image and extract structured receipt data."""
     validate_image(content, content_type)
@@ -105,9 +118,8 @@ def extract_receipt_data(content: bytes, content_type: str | None) -> dict[str, 
 
     try:
         with Image.open(io.BytesIO(content)) as img:
-            if img.mode not in ("RGB", "L"):
-                img = img.convert("RGB")
-            raw_text = pytesseract.image_to_string(img)
+            processed = preprocess_image(img)
+            raw_text = pytesseract.image_to_string(processed)
     except pytesseract.TesseractNotFoundError as exc:
         raise OcrExtractionError(
             "OCR engine not installed. Set OCR_MOCK_MODE=true for development.",

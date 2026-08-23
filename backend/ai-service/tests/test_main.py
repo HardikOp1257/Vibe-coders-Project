@@ -1,4 +1,7 @@
+import io
+
 from fastapi.testclient import TestClient
+from PIL import Image
 
 from main import app
 
@@ -24,3 +27,30 @@ def test_missing_image_returns_validation_error() -> None:
     assert isinstance(detail, list)
     assert detail[0]["type"] == "missing"
     assert detail[0]["loc"] == ["body", "image"]
+
+
+def test_invalid_image_returns_structured_error() -> None:
+    response = client.post(
+        "/ocr/extract",
+        files={"image": ("receipt.png", b"not an image", "image/png")},
+    )
+
+    assert response.status_code == 400
+    assert response.json()["detail"]["code"] == "CORRUPT_IMAGE"
+
+
+def test_mock_image_extraction_returns_existing_contract(monkeypatch) -> None:
+    from ocr import extractor
+
+    monkeypatch.setattr(extractor, "MOCK_MODE", True)
+    image = Image.new("RGB", (10, 10), "white")
+    buffer = io.BytesIO()
+    image.save(buffer, format="PNG")
+
+    response = client.post(
+        "/ocr/extract",
+        files={"image": ("receipt.png", buffer.getvalue(), "image/png")},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["data"]["items"][0]["name"] == "Milk"
