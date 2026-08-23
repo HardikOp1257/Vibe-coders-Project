@@ -94,6 +94,9 @@ def extract_receipt_data(content: bytes, content_type: str | None) -> dict[str, 
 
     try:
         import pytesseract
+        tesseract_cmd = os.getenv("TESSERACT_CMD")
+        if tesseract_cmd:
+            pytesseract.pytesseract.tesseract_cmd = tesseract_cmd
     except ImportError as exc:
         raise OcrExtractionError(
             "OCR engine not available on server",

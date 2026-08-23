@@ -1,5 +1,5 @@
 # CarbonTrack Backend - Docker Quick Start
-# Starts both MongoDB and API using Docker Compose
+# Starts MongoDB, the API, and the OCR service using Docker Compose
 
 Write-Host "`n========================================" -ForegroundColor Cyan
 Write-Host "  CarbonTrack - Docker Start" -ForegroundColor Cyan
@@ -31,9 +31,15 @@ try {
 Write-Host "`n========================================" -ForegroundColor Cyan
 Write-Host "  Starting Services..." -ForegroundColor Cyan
 Write-Host "========================================`n" -ForegroundColor Cyan
-Write-Host "Building and starting MongoDB + API...`n" -ForegroundColor Yellow
+Write-Host "Building and starting MongoDB + API + OCR service...`n" -ForegroundColor Yellow
 
-docker-compose up --build
+$repoRoot = Resolve-Path (Join-Path $PSScriptRoot '..\..')
+Push-Location $repoRoot
+try {
+    docker compose up --build
+} finally {
+    Pop-Location
+}
 
 Write-Host "`n========================================" -ForegroundColor Cyan
 Write-Host "  Services Stopped" -ForegroundColor Cyan
