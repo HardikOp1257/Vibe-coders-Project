@@ -7,6 +7,8 @@ import {
   updateReceipt,
   deleteReceipt,
   getCarbonSummary,
+  getMonthlyCarbon,
+  getCategoryCarbon,
 } from '../services/receipt.service';
 import { extractReceiptFromImage } from '../services/ocr.service';
 import { validateAndNormalizeOcrData } from '../utils/ocr-validator';
@@ -498,5 +500,37 @@ export async function getSummary(req: Request, res: Response): Promise<void> {
       success: false,
       message: 'An error occurred while fetching carbon summary',
     });
+  }
+}
+
+/** Get calendar-month carbon totals for the authenticated user. */
+export async function getMonthly(req: Request, res: Response): Promise<void> {
+  try {
+    const userId = req.user?.id;
+    if (!userId) {
+      res.status(401).json({ success: false, message: 'Unauthorized' });
+      return;
+    }
+
+    res.status(200).json({ success: true, data: { months: await getMonthlyCarbon(userId) } });
+  } catch (error) {
+    console.error('Get monthly carbon error:', error);
+    res.status(500).json({ success: false, message: 'An error occurred while fetching monthly carbon data' });
+  }
+}
+
+/** Get receipt-category carbon totals for the authenticated user. */
+export async function getCategories(req: Request, res: Response): Promise<void> {
+  try {
+    const userId = req.user?.id;
+    if (!userId) {
+      res.status(401).json({ success: false, message: 'Unauthorized' });
+      return;
+    }
+
+    res.status(200).json({ success: true, data: { categories: await getCategoryCarbon(userId) } });
+  } catch (error) {
+    console.error('Get category carbon error:', error);
+    res.status(500).json({ success: false, message: 'An error occurred while fetching category carbon data' });
   }
 }

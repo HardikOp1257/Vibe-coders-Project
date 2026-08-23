@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import Receipt, { IReceipt } from '../models/Receipt';
 import {
   prepareItemsWithCarbon,
@@ -73,6 +74,7 @@ interface PaginatedReceipts {
 interface CarbonSummary {
   totalCO2: number;
   receiptCount: number;
+  totalSpent: number;
   averageCO2PerReceipt: number;
   topCategories: Array<{
     category: string;
@@ -202,6 +204,10 @@ export async function getUserReceipts(
  * Get a single receipt by ID
  */
 export async function getReceiptById(receiptId: string, userId: string) {
+  if (!mongoose.Types.ObjectId.isValid(receiptId)) {
+    return null;
+  }
+
   const receipt = await Receipt.findOne({ _id: receiptId, userId });
 
   if (!receipt) {
@@ -318,6 +324,7 @@ export async function getCarbonSummary(
 
   // Calculate total CO2
   const totalCO2 = receipts.reduce((sum, r) => sum + r.totalCarbonFootprint, 0);
+  const totalSpent = receipts.reduce((sum, receipt) => sum + receipt.total, 0);
 
   // Calculate average CO2 per receipt
   const receiptCount = receipts.length;
@@ -356,8 +363,58 @@ export async function getCarbonSummary(
   return {
     totalCO2: Math.round(totalCO2 * 100) / 100,
     receiptCount,
+    totalSpent: Math.round(totalSpent * 100) / 100,
     averageCO2PerReceipt: Math.round(averageCO2PerReceipt * 100) / 100,
     topCategories,
     timeline,
   };
+}
+
+/** Get carbon totals grouped by calendar month for a user's receipts. */
+export async function getMonthlyCarbon(userId: string) {
+  const receipts = await Receipt.find({ userId }).select('date totalCarbonFootprint');
+  return aggregateMonthlyCarbon(receipts);
+}
+
+export function aggregateMonthlyCarbon(
+  receipts: Array<{ date: Date; totalCarbonFootprint: number }>
+) {
+  const months = new Map<string, { carbon: number; receipts: number }>();
+  for (const receipt of receipts) {
+    const month = receipt.date.toISOString().slice(0, 7);
+    const current = months.get(month) ?? { carbon: 0, receipts: 0 };
+    current.carbon += receipt.totalCarbonFootprint;
+    current.receipts += 1;
+    months.set(month, current);
+  }
+
+  return Array.from(months.entries())
+    .sort(([left], [right]) => left.localeCompare(right))
+    .map(([month, values]) => ({
+      month,
+      carbon: Math.round(values.carbon * 100) / 100,
+      receipts: values.receipts,
+    }));
+}
+
+/** Get receipt-level category carbon totals for a user's receipts. */
+export async function getCategoryCarbon(userId: string) {
+  const receipts = await Receipt.find({ userId }).select('category totalCarbonFootprint');
+  return aggregateCategoryCarbon(receipts);
+}
+
+export function aggregateCategoryCarbon(
+  receipts: Array<{ category: string; totalCarbonFootprint: number }>
+) {
+  const categories = new Map<string, number>();
+  for (const receipt of receipts) {
+    categories.set(receipt.category, (categories.get(receipt.category) ?? 0) + receipt.totalCarbonFootprint);
+  }
+
+  return Array.from(categories.entries())
+    .map(([category, carbon]) => ({
+      category,
+      carbon: Math.round(carbon * 100) / 100,
+    }))
+    .sort((left, right) => right.carbon - left.carbon);
 }

@@ -9,6 +9,8 @@ import {
   update,
   remove,
   getSummary,
+  getMonthly,
+  getCategories,
 } from '../controllers/receipt.controller';
 
 const router = Router();
@@ -60,6 +62,8 @@ function handleUpload(
  * MUST be defined before /:id route to avoid conflict
  */
 router.get('/stats/summary', getSummary);
+router.get('/stats/monthly', getMonthly);
+router.get('/stats/categories', getCategories);
 
 /**
  * POST /api/receipts/upload

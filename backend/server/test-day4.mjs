@@ -320,6 +320,40 @@ async function runTests() {
       record('Day 3: GET /api/receipts/stats/summary', res.status === 200 && body.data?.receiptCount >= 1);
     }
 
+    // ─── Day 6: Dashboard and isolation tests ───
+    {
+      const { res } = await fetchJson(`${base}/api/receipts/stats/monthly`);
+      record('Day 6: unauthenticated monthly stats returns 401', res.status === 401);
+    }
+
+    {
+      const { res, body } = await fetchJson(`${base}/api/receipts/stats/monthly`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      record(
+        'Day 6: monthly stats returns chronological dashboard data',
+        res.status === 200 && body.success === true && Array.isArray(body.data?.months) &&
+          body.data.months.every((entry) => typeof entry.month === 'string' && entry.receipts >= 1)
+      );
+    }
+
+    {
+      const { res, body } = await fetchJson(`${base}/api/receipts/stats/categories`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      record(
+        'Day 6: category stats returns carbon totals',
+        res.status === 200 && body.success === true && body.data?.categories?.some((entry) => entry.category === 'groceries')
+      );
+    }
+
+    {
+      const { res } = await fetchJson(`${base}/api/receipts/not-a-valid-id`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      record('Day 6: invalid receipt ID returns 404', res.status === 404);
+    }
+
     // ─── Day 4/5: OCR upload and carbon matching tests ───
     {
       const { res, body } = await fetchJson(`${base}/api/receipts/upload`, {
@@ -459,6 +493,46 @@ async function runTests() {
         'Day 4: carbon calculated from OCR items',
         res.status === 200 && ocrReceipt?.totalCarbonFootprint === 3.8
       );
+    }
+
+    // Create a second user and verify receipt and dashboard isolation.
+    let secondToken = '';
+    {
+      await fetchJson(`${base}/api/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: 'Day6 Other User', email: 'day6other@example.com', password: 'TestPass123!' }),
+      });
+      const { body } = await fetchJson(`${base}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'day6other@example.com', password: 'TestPass123!' }),
+      });
+      secondToken = body?.data?.token || '';
+    }
+
+    let secondReceiptId = '';
+    {
+      const { body } = await fetchJson(`${base}/api/receipts`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${secondToken}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ merchant: 'Other Store', date: '2026-01-05', total: 99, category: 'electronics', items: [{ name: 'Phone', quantity: 1, price: 99, category: 'phone' }] }),
+      });
+      secondReceiptId = body?.data?.receipt?._id || '';
+    }
+
+    {
+      const { res, body } = await fetchJson(`${base}/api/receipts/${secondReceiptId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      record('Day 6: user cannot access another user receipt', res.status === 404 && body.success === false);
+    }
+
+    {
+      const { res, body } = await fetchJson(`${base}/api/receipts/stats/summary?period=all`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      record('Day 6: user statistics exclude another user', res.status === 200 && body.data?.receiptCount === 2 && body.data?.totalSpent === 19);
     }
 
   } catch (err) {
