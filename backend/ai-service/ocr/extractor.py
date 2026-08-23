@@ -9,6 +9,7 @@ from typing import Any
 from PIL import Image, ImageEnhance, ImageFilter, UnidentifiedImageError
 
 from .parser import parse_receipt_text
+from .quality import assess_field_confidence, assess_ocr_quality, validate_receipt
 
 ALLOWED_MIME_TYPES = {"image/jpeg", "image/jpg", "image/png"}
 MAX_FILE_SIZE = int(os.getenv("OCR_MAX_FILE_SIZE", str(5 * 1024 * 1024)))
@@ -145,4 +146,7 @@ def extract_receipt_data(content: bytes, content_type: str | None) -> dict[str, 
     if parsed.get("total") is None or parsed["total"] < 0:
         raise OcrExtractionError("Could not extract valid total from receipt", "INVALID_TOTAL")
 
+    parsed["ocrQuality"] = assess_ocr_quality(parsed["rawText"], parsed)
+    parsed["fieldConfidence"] = assess_field_confidence(parsed["rawText"], parsed)
+    parsed["receiptValidation"] = validate_receipt(parsed)
     return parsed

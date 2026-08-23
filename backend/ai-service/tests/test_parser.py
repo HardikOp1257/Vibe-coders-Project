@@ -1,5 +1,6 @@
 from ocr.extractor import preprocess_image, validate_image
 from ocr.parser import clean_ocr_text, parse_receipt_text
+from ocr.quality import assess_field_confidence, assess_ocr_quality, validate_receipt
 from PIL import Image
 import io
 
@@ -52,3 +53,27 @@ def test_image_validation_and_preprocessing() -> None:
         assert getattr(error, "code") == "CORRUPT_IMAGE"
     else:
         raise AssertionError("corrupt image should fail validation")
+
+
+def test_high_quality_receipt_has_bounded_confidence() -> None:
+    text = "ABC MART\n23/08/2026\nMilk 45.00\nBread 30.00\nTOTAL 75.00"
+    parsed = parse_receipt_text(text)
+    quality = assess_ocr_quality(text, parsed)
+    validation = validate_receipt(parsed)
+
+    assert quality["level"] == "high"
+    assert validation["is_receipt"] is True
+    assert 0 <= quality["score"] <= 1
+    assert 0 <= validation["confidence"] <= 1
+    assert all(0 <= field["confidence"] <= 1 for field in assess_field_confidence(text, parsed).values())
+
+
+def test_low_empty_and_malformed_ocr_return_warnings_without_crashing() -> None:
+    for text in ["", "noise ###", "GSTIN ???"]:
+        parsed = parse_receipt_text(text)
+        quality = assess_ocr_quality(text, parsed)
+        validation = validate_receipt(parsed)
+        assert quality["level"] == "low"
+        assert quality["warnings"]
+        assert validation["is_receipt"] is False
+        assert 0 <= validation["confidence"] <= 1
