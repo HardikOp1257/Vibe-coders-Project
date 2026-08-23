@@ -54,7 +54,7 @@ def assess_field_confidence(text: str, parsed: dict[str, Any]) -> dict[str, Any]
     return {
         "merchant": {"value": merchant, "confidence": _bounded(0.9 if merchant and len(lines) >= 2 else 0.55 if merchant else 0.0)},
         "date": {"value": date, "confidence": _bounded(0.95 if date and parse_date(text) else 0.0)},
-        "total": {"value": total, "confidence": _bounded(0.9 if total is not None and parse_total(text) is not None else 0.0)},
+        "total": {"value": total, "confidence": _bounded(0.9 if total is not None and parse_total(text) is not None else 0.65 if total is not None else 0.0)},
         "items": {"value": items, "confidence": _bounded(0.9 if len(items) >= 2 else 0.7 if items else 0.0)},
     }
 

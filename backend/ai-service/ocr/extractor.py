@@ -10,6 +10,7 @@ from PIL import Image, ImageEnhance, ImageFilter, UnidentifiedImageError
 
 from .parser import parse_receipt_text
 from .quality import assess_field_confidence, assess_ocr_quality, validate_receipt
+from .analytics import build_analytics
 
 ALLOWED_MIME_TYPES = {"image/jpeg", "image/jpg", "image/png"}
 MAX_FILE_SIZE = int(os.getenv("OCR_MAX_FILE_SIZE", str(5 * 1024 * 1024)))
@@ -69,7 +70,7 @@ def validate_image(content: bytes, content_type: str | None) -> None:
 
 def _mock_extract() -> dict[str, Any]:
     """Return deterministic mock data for testing without Tesseract."""
-    return {
+    result = {
         "merchant": "Example Store",
         "date": "2026-08-14",
         "total": 9.0,
@@ -84,6 +85,11 @@ def _mock_extract() -> dict[str, Any]:
         "rawText": "Example Store\n2026-08-14\nMilk x 2 4.50\nTotal: 9.00",
         "mock": True,
     }
+    result["ocrQuality"] = assess_ocr_quality(result["rawText"], result)
+    result["fieldConfidence"] = assess_field_confidence(result["rawText"], result)
+    result["receiptValidation"] = validate_receipt(result)
+    result["analytics"] = build_analytics(result["rawText"], result)
+    return result
 
 
 def preprocess_image(image: Image.Image) -> Image.Image:
@@ -149,4 +155,5 @@ def extract_receipt_data(content: bytes, content_type: str | None) -> dict[str, 
     parsed["ocrQuality"] = assess_ocr_quality(parsed["rawText"], parsed)
     parsed["fieldConfidence"] = assess_field_confidence(parsed["rawText"], parsed)
     parsed["receiptValidation"] = validate_receipt(parsed)
+    parsed["analytics"] = build_analytics(parsed["rawText"], parsed)
     return parsed

@@ -53,4 +53,8 @@ def test_mock_image_extraction_returns_existing_contract(monkeypatch) -> None:
     )
 
     assert response.status_code == 200
-    assert response.json()["data"]["items"][0]["name"] == "Milk"
+    data = response.json()["data"]
+    assert data["items"][0]["name"] == "Milk"
+    assert data["analytics"]["itemCount"] == 1
+    assert data["analytics"]["quantityTotal"] == 2
+    assert data["analytics"]["extractionSuccess"] is True
