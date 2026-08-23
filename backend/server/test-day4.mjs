@@ -124,6 +124,26 @@ async function startMockOcrServer(port) {
             items: [{ name: 'Milk', quantity: 2, price: 4.5, category: 'milk' }],
             rawText: 'Example Store\n2026-08-14\nMilk x 2 4.50\nTotal: 9.00',
             mock: true,
+            ocrQuality: { score: 1, level: 'high', warnings: [] },
+            fieldConfidence: {
+              merchant: { value: 'Example Store', confidence: 0.9 },
+              date: { value: '2026-08-14', confidence: 0.95 },
+              total: { value: 9, confidence: 0.9 },
+              items: { value: [{ name: 'Milk', quantity: 2, price: 4.5, category: 'milk' }], confidence: 0.7 },
+            },
+            receiptValidation: { is_receipt: true, confidence: 1, warnings: [] },
+            analytics: {
+              itemCount: 1,
+              quantityTotal: 2,
+              receiptCompleteness: 1,
+              currency: null,
+              parsedReceiptTotal: 9,
+              totalDetected: true,
+              qualityScore: 1,
+              qualityLevel: 'high',
+              validationWarnings: [],
+              extractionSuccess: true,
+            },
           },
         }));
       });
@@ -386,7 +406,11 @@ async function runTests() {
           body.data?.receipt?.items?.[0]?.category === 'dairy' &&
           body.data?.receipt?.items?.[0]?.carbonFactor === 1.9 &&
           body.data?.receipt?.items?.[0]?.matchingConfidence > 0 &&
-          body.data?.receipt?.items?.[0]?.quantityEstimated === false
+            body.data?.receipt?.items?.[0]?.quantityEstimated === false &&
+            body.data?.ocr?.analytics?.itemCount === 1 &&
+            body.data?.ocr?.analytics?.extractionSuccess === true &&
+            body.data?.ocr?.ocrQuality?.level === 'high' &&
+            body.data?.ocr?.receiptValidation?.is_receipt === true
       );
     }
 

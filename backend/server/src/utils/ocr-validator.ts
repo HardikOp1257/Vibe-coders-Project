@@ -17,6 +17,29 @@ export interface OcrExtractedData {
   items: OcrExtractedItem[];
   rawText?: string;
   mock?: boolean;
+  ocrQuality?: {
+    score: number;
+    level: string;
+    warnings: string[];
+  };
+  fieldConfidence?: Record<string, unknown>;
+  receiptValidation?: {
+    is_receipt: boolean;
+    confidence: number;
+    warnings: string[];
+  };
+  analytics?: {
+    itemCount: number;
+    quantityTotal: number;
+    receiptCompleteness: number;
+    currency: string | null;
+    parsedReceiptTotal: number | null;
+    totalDetected: boolean;
+    qualityScore: number;
+    qualityLevel: string;
+    validationWarnings: string[];
+    extractionSuccess: boolean;
+  };
 }
 
 export interface NormalizedReceiptData {
@@ -28,6 +51,10 @@ export interface NormalizedReceiptData {
   ocrMeta: {
     rawText?: string;
     mock?: boolean;
+    ocrQuality?: OcrExtractedData['ocrQuality'];
+    fieldConfidence?: OcrExtractedData['fieldConfidence'];
+    receiptValidation?: OcrExtractedData['receiptValidation'];
+    analytics?: OcrExtractedData['analytics'];
   };
 }
 
@@ -183,6 +210,10 @@ export function validateAndNormalizeOcrData(raw: unknown): NormalizedReceiptData
     ocrMeta: {
       rawText: typeof data.rawText === 'string' ? data.rawText : undefined,
       mock: data.mock === true,
+      ocrQuality: data.ocrQuality as OcrExtractedData['ocrQuality'],
+      fieldConfidence: data.fieldConfidence as OcrExtractedData['fieldConfidence'],
+      receiptValidation: data.receiptValidation as OcrExtractedData['receiptValidation'],
+      analytics: data.analytics as OcrExtractedData['analytics'],
     },
   };
 }

@@ -77,6 +77,10 @@ export async function upload(req: Request, res: Response): Promise<void> {
           items: normalized.items,
           rawText: normalized.ocrMeta.rawText,
           mock: normalized.ocrMeta.mock,
+          ocrQuality: normalized.ocrMeta.ocrQuality,
+          fieldConfidence: normalized.ocrMeta.fieldConfidence,
+          receiptValidation: normalized.ocrMeta.receiptValidation,
+          analytics: normalized.ocrMeta.analytics,
         },
       },
     });

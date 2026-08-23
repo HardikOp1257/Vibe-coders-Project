@@ -13,6 +13,29 @@ export interface OcrServiceResponse {
   }>;
   rawText?: string;
   mock?: boolean;
+  ocrQuality?: {
+    score: number;
+    level: string;
+    warnings: string[];
+  };
+  fieldConfidence?: Record<string, unknown>;
+  receiptValidation?: {
+    is_receipt: boolean;
+    confidence: number;
+    warnings: string[];
+  };
+  analytics?: {
+    itemCount: number;
+    quantityTotal: number;
+    receiptCompleteness: number;
+    currency: string | null;
+    parsedReceiptTotal: number | null;
+    totalDetected: boolean;
+    qualityScore: number;
+    qualityLevel: string;
+    validationWarnings: string[];
+    extractionSuccess: boolean;
+  };
 }
 
 interface OcrApiResponse {
