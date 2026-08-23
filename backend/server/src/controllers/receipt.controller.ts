@@ -1,12 +1,109 @@
 import { Request, Response } from 'express';
 import {
   createReceipt,
+  createReceiptFromOcr,
   getUserReceipts,
   getReceiptById,
   updateReceipt,
   deleteReceipt,
   getCarbonSummary,
 } from '../services/receipt.service';
+import { extractReceiptFromImage } from '../services/ocr.service';
+import { validateAndNormalizeOcrData } from '../utils/ocr-validator';
+import { AppError, OcrServiceError } from '../utils/app-error';
+
+/**
+ * Upload Receipt Image with OCR
+ * POST /api/receipts/upload
+ * Accepts multipart/form-data with a receipt image, runs OCR, calculates carbon, saves receipt
+ */
+export async function upload(req: Request, res: Response): Promise<void> {
+  try {
+    const userId = req.user?.id;
+
+    if (!userId) {
+      res.status(401).json({
+        success: false,
+        message: 'Unauthorized',
+      });
+      return;
+    }
+
+    if (!req.file) {
+      res.status(400).json({
+        success: false,
+        message: 'No image uploaded. Send multipart/form-data with field name "image".',
+        code: 'NO_IMAGE',
+      });
+      return;
+    }
+
+    const ocrRaw = await extractReceiptFromImage(
+      req.file.buffer,
+      req.file.filename || req.file.originalname,
+      req.file.mimetype
+    );
+
+    let normalized;
+    try {
+      normalized = validateAndNormalizeOcrData(ocrRaw);
+    } catch (validationError) {
+      const message =
+        validationError instanceof Error
+          ? validationError.message
+          : 'Invalid OCR output';
+      res.status(422).json({
+        success: false,
+        message,
+        code: 'INVALID_OCR_OUTPUT',
+      });
+      return;
+    }
+
+    const result = await createReceiptFromOcr(userId, normalized);
+
+    res.status(201).json({
+      success: true,
+      message: 'Receipt uploaded and processed successfully',
+      data: {
+        receipt: result.receipt,
+        carbonFootprint: result.carbonFootprint,
+        ocr: {
+          merchant: normalized.merchant,
+          date: normalized.date,
+          total: normalized.total,
+          items: normalized.items,
+          rawText: normalized.ocrMeta.rawText,
+          mock: normalized.ocrMeta.mock,
+        },
+      },
+    });
+  } catch (error) {
+    if (error instanceof OcrServiceError) {
+      res.status(error.statusCode).json({
+        success: false,
+        message: error.message,
+        code: error.code,
+      });
+      return;
+    }
+
+    if (error instanceof AppError) {
+      res.status(error.statusCode).json({
+        success: false,
+        message: error.message,
+        code: error.code,
+      });
+      return;
+    }
+
+    console.error('Upload receipt error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'An error occurred while processing receipt upload',
+    });
+  }
+}
 
 /**
  * Create Receipt

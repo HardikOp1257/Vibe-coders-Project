@@ -1,0 +1,133 @@
+"""
+Receipt image validation and OCR extraction.
+"""
+
+import io
+import os
+from typing import Any
+
+from PIL import Image, UnidentifiedImageError
+
+from .parser import parse_receipt_text
+
+ALLOWED_MIME_TYPES = {"image/jpeg", "image/jpg", "image/png"}
+MAX_FILE_SIZE = int(os.getenv("OCR_MAX_FILE_SIZE", str(5 * 1024 * 1024)))
+MOCK_MODE = os.getenv("OCR_MOCK_MODE", "false").lower() == "true"
+
+
+class OcrValidationError(Exception):
+    """Raised when the uploaded image fails validation."""
+
+    def __init__(self, message: str, code: str = "INVALID_IMAGE"):
+        super().__init__(message)
+        self.code = code
+
+
+class OcrExtractionError(Exception):
+    """Raised when OCR processing fails."""
+
+    def __init__(self, message: str, code: str = "OCR_FAILED"):
+        super().__init__(message)
+        self.code = code
+
+
+def validate_image(content: bytes, content_type: str | None) -> None:
+    """Validate file type, size, and image integrity."""
+    if not content:
+        raise OcrValidationError("Empty file uploaded", "EMPTY_FILE")
+
+    if len(content) > MAX_FILE_SIZE:
+        raise OcrValidationError(
+            f"File exceeds maximum size of {MAX_FILE_SIZE} bytes",
+            "FILE_TOO_LARGE",
+        )
+
+    if content_type and content_type.lower() not in ALLOWED_MIME_TYPES:
+        raise OcrValidationError(
+            "Unsupported file type. Allowed: JPG, JPEG, PNG",
+            "UNSUPPORTED_FILE_TYPE",
+        )
+
+    try:
+        with Image.open(io.BytesIO(content)) as img:
+            img.verify()
+        with Image.open(io.BytesIO(content)) as img:
+            img.load()
+            if img.format not in {"JPEG", "PNG"}:
+                raise OcrValidationError(
+                    "Unsupported image format. Allowed: JPG, JPEG, PNG",
+                    "UNSUPPORTED_FILE_TYPE",
+                )
+    except UnidentifiedImageError as exc:
+        raise OcrValidationError("Corrupt or invalid image file", "CORRUPT_IMAGE") from exc
+    except OcrValidationError:
+        raise
+    except Exception as exc:
+        raise OcrValidationError("Corrupt or invalid image file", "CORRUPT_IMAGE") from exc
+
+
+def _mock_extract() -> dict[str, Any]:
+    """Return deterministic mock data for testing without Tesseract."""
+    return {
+        "merchant": "Example Store",
+        "date": "2026-08-14",
+        "total": 9.0,
+        "items": [
+            {
+                "name": "Milk",
+                "quantity": 2,
+                "price": 4.5,
+                "category": "milk",
+            }
+        ],
+        "rawText": "Example Store\n2026-08-14\nMilk x 2 4.50\nTotal: 9.00",
+        "mock": True,
+    }
+
+
+def extract_receipt_data(content: bytes, content_type: str | None) -> dict[str, Any]:
+    """Validate image and extract structured receipt data."""
+    validate_image(content, content_type)
+
+    if MOCK_MODE:
+        return _mock_extract()
+
+    try:
+        import pytesseract
+    except ImportError as exc:
+        raise OcrExtractionError(
+            "OCR engine not available on server",
+            "OCR_ENGINE_UNAVAILABLE",
+        ) from exc
+
+    try:
+        with Image.open(io.BytesIO(content)) as img:
+            if img.mode not in ("RGB", "L"):
+                img = img.convert("RGB")
+            raw_text = pytesseract.image_to_string(img)
+    except pytesseract.TesseractNotFoundError as exc:
+        raise OcrExtractionError(
+            "OCR engine not installed. Set OCR_MOCK_MODE=true for development.",
+            "OCR_ENGINE_UNAVAILABLE",
+        ) from exc
+    except Exception as exc:
+        raise OcrExtractionError(f"OCR processing failed: {exc}", "OCR_FAILED") from exc
+
+    if not raw_text or not raw_text.strip():
+        raise OcrExtractionError("No text could be extracted from image", "OCR_NO_TEXT")
+
+    parsed = parse_receipt_text(raw_text)
+
+    if not parsed.get("merchant"):
+        raise OcrExtractionError("Could not extract merchant from receipt", "MISSING_MERCHANT")
+
+    if not parsed.get("date"):
+        raise OcrExtractionError("Could not extract date from receipt", "MISSING_DATE")
+
+    if not parsed.get("items"):
+        raise OcrExtractionError("Could not extract items from receipt", "MISSING_ITEMS")
+
+    if parsed.get("total") is None or parsed["total"] < 0:
+        raise OcrExtractionError("Could not extract valid total from receipt", "INVALID_TOTAL")
+
+    return parsed

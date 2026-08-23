@@ -82,6 +82,35 @@ interface CarbonSummary {
 }
 
 /**
+ * Create a receipt from OCR-extracted data with carbon footprint calculation.
+ * Reuses the existing createReceipt pipeline.
+ */
+export async function createReceiptFromOcr(
+  userId: string,
+  ocrData: {
+    merchant: string;
+    date: string;
+    total: number;
+    category: string;
+    items: Array<{
+      name: string;
+      quantity: number;
+      price: number;
+      category: string;
+    }>;
+  }
+) {
+  return createReceipt({
+    userId,
+    merchant: ocrData.merchant,
+    date: ocrData.date,
+    total: ocrData.total,
+    category: ocrData.category,
+    items: ocrData.items,
+  });
+}
+
+/**
  * Create a new receipt with carbon footprint calculation
  */
 export async function createReceipt(data: CreateReceiptData) {

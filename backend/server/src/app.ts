@@ -3,6 +3,7 @@ import cors from 'cors';
 import authRoutes from './routes/auth.routes';
 import userRoutes from './routes/user.routes';
 import receiptRoutes from './routes/receipt.routes';
+import { AppError } from './utils/app-error';
 
 const app: Application = express();
 
@@ -42,7 +43,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 
 /**
- * Receipt Routes (Day 3)
+ * Receipt Routes (Day 3 + Day 4)
+ * POST /api/receipts/upload - Upload receipt image with OCR (protected)
  * POST /api/receipts - Create new receipt (protected)
  * GET /api/receipts - Get all user receipts (protected)
  * GET /api/receipts/:id - Get single receipt (protected)
@@ -73,6 +75,15 @@ app.use((_req: Request, res: Response) => {
  */
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 app.use((err: Error, _req: Request, res: Response, _next: NextFunction) => {
+  if (err instanceof AppError) {
+    res.status(err.statusCode).json({
+      success: false,
+      message: err.message,
+      code: err.code,
+    });
+    return;
+  }
+
   console.error('Unhandled error:', err.message);
   res.status(500).json({
     success: false,
