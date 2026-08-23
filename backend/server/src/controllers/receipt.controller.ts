@@ -228,9 +228,14 @@ export async function getAll(req: Request, res: Response): Promise<void> {
       return;
     }
 
-    // Parse pagination parameters
-    const page = parseInt(req.query.page as string) || 1;
-    const limit = parseInt(req.query.limit as string) || 10;
+    // Parse pagination parameters — explicitly check raw values to catch malformed input
+    const parsePositiveInteger = (raw: unknown, defaultValue: number): number => {
+      if (raw === undefined) return defaultValue;
+      if (typeof raw !== 'string' || !/^[1-9]\d*$/.test(raw)) return Number.NaN;
+      return Number(raw);
+    };
+    const page = parsePositiveInteger(req.query.page, 1);
+    const limit = parsePositiveInteger(req.query.limit, 10);
 
     // Parse filter parameters
     const category = req.query.category as string | undefined;
@@ -255,8 +260,8 @@ export async function getAll(req: Request, res: Response): Promise<void> {
       return;
     }
 
-    // Validate pagination
-    if (page < 1 || limit < 1) {
+    // Validate pagination — catches NaN (non-numeric strings), 0, and negatives
+    if (!Number.isInteger(page) || page < 1 || !Number.isInteger(limit) || limit < 1) {
       res.status(400).json({
         success: false,
         message: 'Page and limit must be positive numbers',

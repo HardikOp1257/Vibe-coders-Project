@@ -83,10 +83,15 @@ Set `JWT_SECRET` in the shell or an environment file before production deploymen
 ## Testing
 
 ```powershell
+cd backend/ai-service
+python -m pytest -q
+python -m compileall -q .
+
 cd backend/server
 npm run build
 npm run test:unit
 node test-day4.mjs
+node test-day10.mjs
 ```
 
 The integration harness uses MongoDB Memory Server and its OCR fallback when a real OCR service is unavailable. For real OCR verification, run the AI service with `OCR_MOCK_MODE=false` and confirm that Tesseract is available.
