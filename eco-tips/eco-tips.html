@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Eco Tips | Vibe Coders</title>
+
+    <link rel="stylesheet" href="eco-tips.css">
+</head>
+
+<body>
+
+    <div class="eco-container">
+
+        <!-- Page Header -->
+        <header class="page-header">
+            <h1>Eco Tips</h1>
+        </header>
+
+
+        <!-- Tip of the Day -->
+        <section class="tip-section">
+
+            <div class="section-title">
+                <span class="tip-icon">🌱</span>
+                <h2>Tip of the Day</h2>
+            </div>
+
+
+            <!-- Eco Tips List -->
+            <div class="tips-list">
+
+                <div class="tip-item">
+                    <span class="check">✓</span>
+                    <p>Use reusable shopping bags</p>
+                </div>
+
+                <div class="tip-item">
+                    <span class="check">✓</span>
+                    <p>Buy locally produced products</p>
+                </div>
+
+                <div class="tip-item">
+                    <span class="check">✓</span>
+                    <p>Reduce plastic packaging</p>
+                </div>
+
+                <div class="tip-item">
+                    <span class="check">✓</span>
+                    <p>Walk or use public transport</p>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- Weekly Eco Challenge -->
+        <section class="challenge-section">
+
+            <h2>Weekly Eco Challenge</h2>
+
+            <p class="challenge-text">
+                Reduce 10 kg CO₂ this week
+            </p>
+
+            <button id="challengeButton">
+                Accept Challenge
+            </button>
+
+            <p id="challengeMessage"></p>
+
+        </section>
+
+    </div>
+
+
+    <!-- JavaScript -->
+    <script>
+
+        const challengeButton =
+            document.getElementById("challengeButton");
+
+        const challengeMessage =
+            document.getElementById("challengeMessage");
+
+
+        challengeButton.addEventListener("click", function () {
+
+            challengeButton.textContent = "Challenge Accepted ✓";
+
+            challengeMessage.textContent =
+                "Great! Your weekly eco challenge has started.";
+
+            challengeButton.classList.add("accepted");
+
+        });
+
+    </script>
+
+</body>
+
+</html>

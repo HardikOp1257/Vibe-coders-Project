@@ -1,0 +1,324 @@
+/* ================================
+   GLOBAL
+================================ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f8faf9;
+    color: #26332e;
+    min-height: 100vh;
+    line-height: 1.5;
+}
+
+
+/* ================================
+   MAIN CONTAINER
+================================ */
+
+.eco-container {
+    width: 86%;
+    max-width: 1250px;
+    margin: auto;
+    padding: 48px 0 55px;
+}
+
+
+/* ================================
+   PAGE HEADER
+================================ */
+
+.page-header {
+    background: #ffffff;
+
+    border-radius: 14px;
+
+    padding: 28px;
+
+    margin-bottom: 24px;
+
+    border: 1px solid #dce6e1;
+
+    box-shadow:
+        0 3px 12px rgba(20, 60, 45, 0.04);
+}
+
+.page-header h1 {
+    color: #183b2e;
+
+    font-size: 38px;
+
+    font-weight: 700;
+
+    margin-bottom: 6px;
+}
+
+
+/* ================================
+   TIP SECTION
+================================ */
+
+.tip-section {
+    background: #ffffff;
+
+    border-radius: 14px;
+
+    padding: 28px;
+
+    margin-bottom: 24px;
+
+    border: 1px solid #dce6e1;
+
+    box-shadow:
+        0 3px 12px rgba(20, 60, 45, 0.04);
+}
+
+
+/* ================================
+   SECTION TITLE
+================================ */
+
+.section-title {
+    display: flex;
+
+    align-items: center;
+
+    gap: 12px;
+
+    margin-bottom: 22px;
+}
+
+.section-title h2 {
+    font-size: 21px;
+
+    color: #26332e;
+}
+
+.tip-icon {
+    font-size: 28px;
+}
+
+
+/* ================================
+   TIPS
+================================ */
+
+.tips-list {
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 12px;
+}
+
+
+.tip-item {
+    display: flex;
+
+    align-items: center;
+
+    gap: 15px;
+
+    background: #f1f7f4;
+
+    border: 1px solid #d8e8e0;
+
+    border-radius: 10px;
+
+    padding: 15px 18px;
+
+    transition: 0.2s ease;
+}
+
+
+.tip-item:hover {
+    transform: translateX(4px);
+
+    background: #edf7f2;
+
+    border-color: #c9ded4;
+
+    box-shadow:
+        0 4px 12px rgba(20, 60, 45, 0.06);
+}
+
+
+/* ================================
+   CHECK ICON
+================================ */
+
+.check {
+    color: #075b3c;
+
+    font-size: 21px;
+
+    font-weight: bold;
+}
+
+
+.tip-item p {
+    font-size: 14px;
+
+    color: #46534e;
+}
+
+
+/* ================================
+   WEEKLY CHALLENGE
+================================ */
+
+.challenge-section {
+    background: #ffffff;
+
+    border-radius: 14px;
+
+    padding: 28px;
+
+    border: 1px solid #dce6e1;
+
+    box-shadow:
+        0 3px 12px rgba(20, 60, 45, 0.04);
+}
+
+
+.challenge-section h2 {
+    font-size: 21px;
+
+    margin-bottom: 8px;
+
+    color: #26332e;
+}
+
+
+.challenge-text {
+    color: #6f7c75;
+
+    font-size: 14px;
+
+    margin-bottom: 20px;
+}
+
+
+/* ================================
+   CHALLENGE BUTTON
+================================ */
+
+#challengeButton {
+    background: #075b3c;
+
+    color: #ffffff;
+
+    border: none;
+
+    border-radius: 8px;
+
+    padding: 11px 20px;
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: 0.2s ease;
+}
+
+
+#challengeButton:hover {
+    background: #06482f;
+
+    transform: translateY(-1px);
+
+    box-shadow:
+        0 5px 12px rgba(7, 91, 60, 0.18);
+}
+
+
+/* ================================
+   ACCEPTED STATE
+================================ */
+
+#challengeButton.accepted {
+    background: #438a69;
+}
+
+
+#challengeMessage {
+    color: #075b3c;
+
+    margin-top: 14px;
+
+    font-size: 13px;
+
+    font-weight: 600;
+}
+
+
+/* ================================
+   RESPONSIVE
+================================ */
+
+@media (max-width: 900px) {
+
+    .eco-container {
+        width: 92%;
+    }
+
+}
+
+
+@media (max-width: 768px) {
+
+    .eco-container {
+        width: 92%;
+
+        padding: 35px 0 40px;
+    }
+
+    .page-header {
+        padding: 22px;
+    }
+
+    .page-header h1 {
+        font-size: 30px;
+    }
+
+    .tip-section,
+    .challenge-section {
+        padding: 22px;
+    }
+
+    .tip-item p {
+        font-size: 14px;
+    }
+
+}
+
+
+@media (max-width: 500px) {
+
+    .eco-container {
+        width: 94%;
+    }
+
+    .page-header h1 {
+        font-size: 27px;
+    }
+
+    .section-title h2,
+    .challenge-section h2 {
+        font-size: 19px;
+    }
+
+    .tip-item {
+        align-items: flex-start;
+
+        padding: 14px;
+    }
+
+}

@@ -1,0 +1,392 @@
+/* ================================
+   GLOBAL
+================================ */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f8faf9;
+    color: #26332e;
+    line-height: 1.5;
+}
+
+
+/* ================================
+   MAIN CONTAINER
+================================ */
+
+.history-container {
+    width: 86%;
+    max-width: 1250px;
+    margin: auto;
+    padding: 48px 0 55px;
+}
+
+
+/* ================================
+   PAGE HEADER
+================================ */
+
+.page-header {
+    background: #ffffff;
+    padding: 28px;
+    border-radius: 14px;
+    border: 1px solid #dce6e1;
+    margin-bottom: 24px;
+
+    box-shadow:
+        0 3px 12px rgba(20, 60, 45, 0.04);
+}
+
+.page-header h1 {
+    color: #183b2e;
+    font-size: 38px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.page-header p {
+    color: #718078;
+    font-size: 16px;
+}
+
+
+/* ================================
+   DIVIDER
+================================ */
+
+.divider {
+    height: 1px;
+    background: #dce6e1;
+    margin: 24px 0;
+}
+
+
+/* ================================
+   SEARCH SECTION
+================================ */
+
+.search-section {
+    background: #ffffff;
+    padding: 28px;
+    border-radius: 14px;
+    border: 1px solid #dce6e1;
+    margin-bottom: 24px;
+
+    box-shadow:
+        0 3px 12px rgba(20, 60, 45, 0.04);
+}
+
+.search-section h2 {
+    color: #26332e;
+    font-size: 21px;
+    margin-bottom: 17px;
+}
+
+
+/* ================================
+   SEARCH BOX
+================================ */
+
+.search-box {
+    display: flex;
+    gap: 10px;
+}
+
+.search-box input {
+    flex: 1;
+
+    padding: 13px 16px;
+
+    border: 1px solid #cbd8d2;
+    border-radius: 9px;
+
+    background: #ffffff;
+
+    color: #26332e;
+
+    font-size: 14px;
+
+    outline: none;
+
+    transition: 0.2s;
+}
+
+.search-box input::placeholder {
+    color: #8a9690;
+}
+
+.search-box input:focus {
+    border-color: #075b3c;
+
+    box-shadow:
+        0 0 0 3px rgba(7, 91, 60, 0.08);
+}
+
+
+/* ================================
+   SEARCH BUTTON
+================================ */
+
+.search-box button {
+    padding: 13px 22px;
+
+    background: #075b3c;
+
+    color: #ffffff;
+
+    border: none;
+
+    border-radius: 9px;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: 0.2s;
+}
+
+.search-box button:hover {
+    background: #06482f;
+}
+
+
+/* ================================
+   RECEIPT SECTION
+================================ */
+
+.receipt-section {
+    background: #ffffff;
+
+    border-radius: 14px;
+
+    padding: 18px;
+
+    border: 1px solid #dce6e1;
+
+    box-shadow:
+        0 3px 12px rgba(20, 60, 45, 0.04);
+}
+
+
+/* ================================
+   RECEIPT HEADER
+================================ */
+
+.receipt-header {
+    display: grid;
+
+    grid-template-columns:
+        1.5fr 1.2fr 1.2fr 1fr;
+
+    gap: 20px;
+
+    align-items: center;
+
+    padding: 17px 22px;
+
+    background: #eef7f2;
+
+    border: 1px solid #d4e7dd;
+
+    border-radius: 10px;
+
+    color: #075b3c;
+
+    font-size: 13px;
+
+    font-weight: 700;
+}
+
+
+/* ================================
+   RECEIPT ROW
+================================ */
+
+.receipt-row {
+    display: grid;
+
+    grid-template-columns:
+        1.5fr 1.2fr 1.2fr 1fr;
+
+    gap: 20px;
+
+    align-items: center;
+
+    padding: 22px;
+
+    background: #ffffff;
+
+    border-bottom: 1px solid #e2e9e5;
+
+    color: #46534e;
+
+    font-size: 14px;
+
+    transition: 0.2s;
+}
+
+.receipt-row:last-child {
+    border-bottom: none;
+}
+
+.receipt-row:hover {
+    background: #f5faf7;
+}
+
+
+/* ================================
+   RECEIPT NAME
+================================ */
+
+.receipt-name {
+    font-weight: 600;
+
+    color: #263f34;
+}
+
+
+/* ================================
+   CARBON VALUE
+================================ */
+
+.carbon {
+    color: #075b3c;
+
+    font-weight: 700;
+}
+
+
+/* ================================
+   VIEW DETAILS BUTTON
+================================ */
+
+.details-btn {
+    background: #075b3c;
+
+    color: #ffffff;
+
+    border: none;
+
+    padding: 10px 16px;
+
+    border-radius: 8px;
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition: 0.2s;
+}
+
+.details-btn:hover {
+    background: #06482f;
+
+    transform: translateY(-1px);
+}
+
+
+/* ================================
+   RESPONSIVE
+================================ */
+
+@media (max-width: 900px) {
+
+    .history-container {
+        width: 92%;
+    }
+
+    .receipt-header {
+        grid-template-columns:
+            1.5fr 1fr 1fr 1fr;
+
+        gap: 12px;
+
+        font-size: 12px;
+    }
+
+    .receipt-row {
+        grid-template-columns:
+            1.5fr 1fr 1fr 1fr;
+
+        gap: 12px;
+
+        padding: 20px 15px;
+    }
+
+}
+
+
+@media (max-width: 800px) {
+
+    .receipt-header {
+        display: none;
+    }
+
+    .receipt-row {
+        grid-template-columns: 1fr;
+
+        gap: 10px;
+
+        padding: 20px;
+
+        border: 1px solid #dce6e1;
+
+        border-radius: 12px;
+
+        margin-bottom: 12px;
+    }
+
+    .receipt-row:last-child {
+        border-bottom: 1px solid #dce6e1;
+    }
+
+    .search-box {
+        flex-direction: column;
+    }
+
+    .search-box button {
+        width: 100%;
+    }
+
+}
+
+
+@media (max-width: 600px) {
+
+    .history-container {
+        width: 92%;
+
+        padding-top: 30px;
+    }
+
+    .page-header {
+        padding: 22px;
+    }
+
+    .page-header h1 {
+        font-size: 30px;
+    }
+
+    .page-header p {
+        font-size: 14px;
+    }
+
+    .search-section {
+        padding: 22px;
+    }
+
+    .receipt-section {
+        padding: 12px;
+    }
+
+}
