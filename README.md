@@ -22,8 +22,38 @@ Tesseract OCR
 - Configurable carbon-factor lookup and calculation
 - Receipt history and receipt details
 - Dashboard summary, monthly, and category statistics
+- Carbon score calculation and environmental impact equivalencies
+- Sustainable shopping recommendations
+- Curated and personalized eco-tips
+- AI Assistant chatbot for natural language carbon footprint queries
 
-Dashboard endpoints are authenticated and available at `/api/dashboard/summary`, `/api/dashboard/monthly`, and `/api/dashboard/categories`. Receipt history and details are available at `/api/receipts` and `/api/receipts/:id`.
+## API Endpoints
+
+- **Auth**:
+  - `POST /api/auth/register` - Register user
+  - `POST /api/auth/login` - Login user
+- **Receipts**:
+  - `POST /api/receipts/upload` - Upload receipt image (OCR + carbon calc)
+  - `POST /api/receipts` - Create manual receipt
+  - `GET /api/receipts` - Paginated user receipts
+  - `GET /api/receipts/:id` - Get receipt details
+  - `PUT /api/receipts/:id` - Update receipt
+  - `DELETE /api/receipts/:id` - Delete receipt
+- **Dashboard & Impact**:
+  - `GET /api/dashboard/summary` - Key dashboard metrics
+  - `GET /api/dashboard/monthly` - Monthly breakdown
+  - `GET /api/dashboard/categories` - Category breakdown
+  - `GET /api/impact` (or `/api/dashboard/impact`) - Environmental impact summary & equivalencies
+  - `GET /api/impact/score` - Deterministic 0-100 carbon score
+- **Recommendations**:
+  - `GET /api/recommendations` (or `/api/dashboard/recommendations`) - Sustainable product alternatives
+- **Eco-Tips**:
+  - `GET /api/eco-tips` - All tips (optional `?category=` filter)
+  - `GET /api/eco-tips/daily` - Featured daily tip
+  - `GET /api/eco-tips/categories` - Available tip categories
+  - `GET /api/eco-tips/personalized` - User history-based personalized tips (protected)
+- **AI Assistant**:
+  - `POST /api/assistant/chat` - Natural language carbon chatbot queries (protected)
 
 ## Local Setup
 

@@ -1050,7 +1050,135 @@ async function runTests() {
     }
 
     // ════════════════════════════════════════════════════════════════
-    // SECTION 15: 404 HANDLER
+    // SECTION 15: REMAINING BACKEND FEATURES (IMPACT, RECS, ECO-TIPS, ASSISTANT)
+    // ════════════════════════════════════════════════════════════════
+
+    // Environmental Impact & Score
+    {
+      const { res, body } = await fetchJson(`${base}/api/impact`, {
+        headers: { Authorization: `Bearer ${tokenA}` },
+      });
+      record('Impact: GET /api/impact returns 200 with score and equivalencies', res.status === 200 && body?.success === true && body?.data?.carbonScore?.score >= 0);
+    }
+    {
+      const { res, body } = await fetchJson(`${base}/api/dashboard/impact`, {
+        headers: { Authorization: `Bearer ${tokenA}` },
+      });
+      record('Impact: GET /api/dashboard/impact alias returns 200', res.status === 200 && body?.success === true);
+    }
+    {
+      const { res, body } = await fetchJson(`${base}/api/impact/score`, {
+        headers: { Authorization: `Bearer ${tokenA}` },
+      });
+      record('Impact: GET /api/impact/score returns 200 with 0-100 score', res.status === 200 && body?.success === true && typeof body?.data?.score === 'number');
+    }
+    {
+      const { res } = await fetchJson(`${base}/api/impact`);
+      record('Impact: GET /api/impact unauthenticated returns 401', res.status === 401);
+    }
+
+    // Sustainable Recommendations
+    {
+      const { res, body } = await fetchJson(`${base}/api/recommendations`, {
+        headers: { Authorization: `Bearer ${tokenA}` },
+      });
+      record('Recommendations: GET /api/recommendations returns 200 with items', res.status === 200 && Array.isArray(body?.data?.recommendations));
+    }
+    {
+      const { res, body } = await fetchJson(`${base}/api/dashboard/recommendations`, {
+        headers: { Authorization: `Bearer ${tokenA}` },
+      });
+      record('Recommendations: GET /api/dashboard/recommendations alias returns 200', res.status === 200 && Array.isArray(body?.data?.recommendations));
+    }
+
+    // Eco-Tips
+    {
+      const { res, body } = await fetchJson(`${base}/api/eco-tips`);
+      record('Eco-Tips: GET /api/eco-tips returns 200', res.status === 200 && Array.isArray(body?.data?.tips));
+    }
+    {
+      const { res, body } = await fetchJson(`${base}/api/eco-tips/daily`);
+      record('Eco-Tips: GET /api/eco-tips/daily returns 200 with tip', res.status === 200 && typeof body?.data?.tip?.title === 'string');
+    }
+    {
+      const { res, body } = await fetchJson(`${base}/api/eco-tips/categories`);
+      record('Eco-Tips: GET /api/eco-tips/categories returns 200', res.status === 200 && Array.isArray(body?.data?.categories));
+    }
+    {
+      const { res, body } = await fetchJson(`${base}/api/eco-tips/personalized`, {
+        headers: { Authorization: `Bearer ${tokenA}` },
+      });
+      record('Eco-Tips: GET /api/eco-tips/personalized authenticated returns 200', res.status === 200 && Array.isArray(body?.data?.tips));
+    }
+
+    // AI Assistant
+    {
+      const { res, body } = await fetchJson(`${base}/api/assistant/chat`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${tokenA}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: 'What is my carbon footprint this month?' }),
+      });
+      record('Assistant: monthly carbon query returns 200 with monthly_carbon intent', res.status === 200 && body?.data?.intent === 'monthly_carbon');
+    }
+    {
+      const { res, body } = await fetchJson(`${base}/api/assistant/chat`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${tokenA}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: 'What is my carbon score?' }),
+      });
+      record('Assistant: carbon score query returns 200 with carbon_score intent', res.status === 200 && body?.data?.intent === 'carbon_score');
+    }
+    {
+      const { res, body } = await fetchJson(`${base}/api/assistant/chat`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${tokenA}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: 'Which category produces the most emissions?' }),
+      });
+      record('Assistant: top category query returns 200 with top_category intent', res.status === 200 && body?.data?.intent === 'top_category');
+    }
+    {
+      const { res, body } = await fetchJson(`${base}/api/assistant/chat`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${tokenA}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: 'How many receipts did I upload?' }),
+      });
+      record('Assistant: receipt count query returns 200 with receipt_count intent', res.status === 200 && body?.data?.intent === 'receipt_count');
+    }
+    {
+      const { res, body } = await fetchJson(`${base}/api/assistant/chat`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${tokenA}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: 'How can I reduce my carbon footprint?' }),
+      });
+      record('Assistant: reduction advice query returns 200 with reduction_advice intent', res.status === 200 && body?.data?.intent === 'reduction_advice');
+    }
+    {
+      const { res } = await fetchJson(`${base}/api/assistant/chat`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${tokenA}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: '   ' }),
+      });
+      record('Assistant: empty message returns 400', res.status === 400);
+    }
+    {
+      const { res } = await fetchJson(`${base}/api/assistant/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: 'What is my carbon footprint this month?' }),
+      });
+      record('Assistant: unauthenticated chat returns 401', res.status === 401);
+    }
+    {
+      const { res, body } = await fetchJson(`${base}/api/assistant/chat`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${tokenB}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: 'How many receipts did I upload?' }),
+      });
+      record('Assistant: user isolation maintained for User B', res.status === 200 && body?.data?.data?.totalReceipts === 1);
+    }
+
+    // ════════════════════════════════════════════════════════════════
+    // SECTION 16: 404 HANDLER
     // ════════════════════════════════════════════════════════════════
     {
       const { res, body } = await fetchJson(`${base}/api/nonexistent-route`);

@@ -4,6 +4,10 @@ import authRoutes from './routes/auth.routes';
 import userRoutes from './routes/user.routes';
 import receiptRoutes from './routes/receipt.routes';
 import dashboardRoutes from './routes/dashboard.routes';
+import impactRoutes from './routes/impact.routes';
+import recommendationRoutes from './routes/recommendation.routes';
+import ecoTipsRoutes from './routes/eco-tips.routes';
+import assistantRoutes from './routes/assistant.routes';
 import { AppError } from './utils/app-error';
 
 const app: Application = express();
@@ -55,6 +59,10 @@ app.use('/api/users', userRoutes);
  */
 app.use('/api/receipts', receiptRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+app.use('/api/impact', impactRoutes);
+app.use('/api/recommendations', recommendationRoutes);
+app.use('/api/eco-tips', ecoTipsRoutes);
+app.use('/api/assistant', assistantRoutes);
 
 // ─── 404 Handler ──────────────────────────────────────────────────────────────
 
