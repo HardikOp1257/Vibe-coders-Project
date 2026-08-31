@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pricing — FORGE/OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A121C; --bg-2:#0D1826; --panel:#0F1D2E; --panel-2:#122238;
+    --grid-line: rgba(140,180,216,0.06);
+    --accent:#FF9F1C; --accent-dim: rgba(255,159,28,0.15);
+    --trace:#4CD9E0; --trace-dim: rgba(76,217,224,0.15);
+    --text:#E9F1F7; --text-dim:#8FA6BC; --text-faint:#5C7085;
+    --border: rgba(143,182,214,0.16); --radius:6px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background: linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0/40px 40px,
+                linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0/40px 40px,
+                var(--bg);
+    color:var(--text); font-family:'Inter',sans-serif; min-height:100vh;
+  }
+  .mono{ font-family:'JetBrains Mono', monospace; }
+  a{ color:inherit; text-decoration:none; }
+  h1,h2,h3{ font-family:'Space Grotesk', sans-serif; letter-spacing:-0.01em; }
+
+  header{ border-bottom:1px solid var(--border); background:rgba(10,18,28,0.85); backdrop-filter:blur(10px); position:sticky; top:0; z-index:10; }
+  nav{ display:flex; justify-content:space-between; align-items:center; max-width:1100px; margin:0 auto; padding:18px 32px; }
+  .logo{ font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:18px; display:flex; align-items:center; gap:8px; }
+  .logo .dot{ width:8px; height:8px; background:var(--accent); border-radius:1px; box-shadow:0 0 8px var(--accent); }
+  .navlinks{ display:flex; gap:28px; font-size:14px; color:var(--text-dim); }
+  @media (max-width:700px){ .navlinks{ display:none; } }
+
+  .hero{ text-align:center; padding:80px 24px 20px; }
+  .tag{ font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--trace); letter-spacing:0.05em; }
+  .hero h1{ font-size:clamp(30px,5vw,44px); margin-top:14px; }
+  .hero p{ color:var(--text-dim); max-width:480px; margin:16px auto 0; }
+
+  .toggle{ display:flex; justify-content:center; margin:36px 0 56px; }
+  .toggle-inner{ display:inline-flex; border:1px solid var(--border); border-radius:var(--radius); padding:3px; }
+  .toggle-inner button{ font-family:'JetBrains Mono',monospace; font-size:12px; padding:9px 18px; border-radius:3px; border:none; background:transparent; color:var(--text-dim); cursor:pointer; }
+  .toggle-inner button.active{ background:var(--panel-2); color:var(--accent); }
+
+  .plans{ max-width:1080px; margin:0 auto; padding:0 24px 100px; display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  @media (max-width:860px){ .plans{ grid-template-columns:1fr; max-width:420px; } }
+
+  .plan{ background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:30px 26px; display:flex; flex-direction:column; position:relative; }
+  .plan.featured{ border-color:var(--trace); box-shadow:0 0 0 1px var(--trace), 0 30px 60px -30px rgba(76,217,224,0.25); }
+  .plan.featured::before{
+    content:'MOST CHOSEN'; position:absolute; top:-11px; left:50%; transform:translateX(-50%);
+    background:var(--trace); color:#08131c; font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:700;
+    padding:4px 12px; border-radius:20px; letter-spacing:0.05em;
+  }
+  .plan-name{ font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text-faint); letter-spacing:0.05em; margin-bottom:14px; }
+  .plan-price{ font-family:'Space Grotesk',sans-serif; font-size:38px; font-weight:700; display:flex; align-items:baseline; gap:6px; }
+  .plan-price .per{ font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--text-faint); font-weight:400; }
+  .plan-desc{ color:var(--text-dim); font-size:13px; margin-top:10px; min-height:36px; }
+  .plan-cta{
+    display:block; text-align:center; margin-top:22px; padding:13px; border-radius:var(--radius);
+    font-family:'JetBrains Mono',monospace; font-size:13px; font-weight:600;
+    border:1px solid var(--border); color:var(--text); transition:all .2s;
+  }
+  .plan.featured .plan-cta{ background:var(--trace); color:#08131c; border-color:var(--trace); }
+  .plan-cta:hover{ opacity:0.85; }
+  .plan-features{ list-style:none; margin-top:26px; padding-top:22px; border-top:1px solid var(--border); flex:1; }
+  .plan-features li{ font-size:13px; color:var(--text-dim); padding-left:20px; position:relative; margin-bottom:12px; line-height:1.4; }
+  .plan-features li::before{ content:'✓'; position:absolute; left:0; color:var(--trace); font-family:'JetBrains Mono',monospace; }
+  .plan-features li.no::before{ content:'—'; color:var(--text-faint); }
+  .plan-features li.no{ color:var(--text-faint); }
+
+  .faq{ max-width:720px; margin:0 auto; padding:0 24px 100px; }
+  .faq h2{ font-size:24px; text-align:center; margin-bottom:36px; }
+  .faq-item{ border-top:1px solid var(--border); padding:20px 0; }
+  .faq-item h4{ font-size:14px; margin-bottom:8px; }
+  .faq-item p{ font-size:13px; color:var(--text-dim); }
+</style>
+</head>
+<body>
+<header>
+  <nav>
+    <a href="index.html" class="logo"><span class="dot"></span>FORGE<span class="mono" style="color:var(--text-faint)">/OS</span></a>
+    <div class="navlinks">
+      <a href="index.html#roadmap">Roadmap</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="pricing.html" style="color:var(--text)">Pricing</a>
+    </div>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="tag mono">// ACCESS TIERS</div>
+  <h1>One plan gets you through 12 months. Not just this week.</h1>
+  <p>Start free with the full roadmap and limited mentor access. Upgrade when you want unlimited reviews, mock interviews, and adaptive replanning.</p>
+</section>
+
+<div class="toggle">
+  <div class="toggle-inner mono">
+    <button class="active" data-p="monthly">MONTHLY</button>
+    <button data-p="annual">ANNUAL — SAVE 20%</button>
+  </div>
+</div>
+
+<div class="plans">
+  <div class="plan">
+    <div class="plan-name mono">FREE</div>
+    <div class="plan-price">₹0<span class="per">/mo</span></div>
+    <div class="plan-desc">Full curriculum, self-paced, limited AI mentor.</div>
+    <a href="#" class="plan-cta">Start free →</a>
+    <ul class="plan-features">
+      <li>Full 4-phase roadmap, both tracks</li>
+      <li>DSA practice problem sets</li>
+      <li>10 AI mentor messages / month</li>
+      <li class="no">Mock interview simulator</li>
+      <li class="no">Code review on projects</li>
+      <li class="no">Portfolio builder</li>
+    </ul>
+  </div>
+
+  <div class="plan featured">
+    <div class="plan-name mono">PRO</div>
+    <div class="plan-price price-monthly">₹999<span class="per">/mo</span></div>
+    <div class="plan-price price-annual" style="display:none">₹799<span class="per">/mo, billed yearly</span></div>
+    <div class="plan-desc">Everything you need to actually finish the program.</div>
+    <a href="#" class="plan-cta">Go Pro →</a>
+    <ul class="plan-features">
+      <li>Everything in Free</li>
+      <li>Unlimited AI mentor messages</li>
+      <li>Weekly mock interviews (technical + behavioral)</li>
+      <li>Code review on every submission</li>
+      <li>Adaptive replanning</li>
+      <li>Portfolio builder</li>
+    </ul>
+  </div>
+
+  <div class="plan">
+    <div class="plan-name mono">PREMIUM</div>
+    <div class="plan-price price-monthly">₹1,999<span class="per">/mo</span></div>
+    <div class="plan-price price-annual" style="display:none">₹1,599<span class="per">/mo, billed yearly</span></div>
+    <div class="plan-desc">Pro, plus 1:1 human mentor check-ins.</div>
+    <a href="#" class="plan-cta">Get Premium →</a>
+    <ul class="plan-features">
+      <li>Everything in Pro</li>
+      <li>Monthly 1:1 call with a human mentor</li>
+      <li>Resume + LinkedIn rewrite (human-reviewed)</li>
+      <li>Priority mock-interview scheduling</li>
+      <li>Job referral network access</li>
+    </ul>
+  </div>
+</div>
+
+<section class="faq">
+  <h2>Questions</h2>
+  <div class="faq-item">
+    <h4>Can I switch tracks after starting?</h4>
+    <p>Yes — switching tracks resets you to the start of Phase 1 for the new track, since the fundamentals differ.</p>
+  </div>
+  <div class="faq-item">
+    <h4>What happens after 12 months?</h4>
+    <p>The curriculum stays accessible indefinitely on Pro/Premium. Most learners finish in 10–14 months depending on pace.</p>
+  </div>
+  <div class="faq-item">
+    <h4>Is there a refund policy?</h4>
+    <p>Full refund within 14 days of any paid plan if you haven't used more than 20 mentor messages.</p>
+  </div>
+</section>
+
+<script>
+document.querySelectorAll('.toggle-inner button').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.toggle-inner button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const annual = btn.dataset.p === 'annual';
+    document.querySelectorAll('.price-monthly').forEach(el=>el.style.display = annual ? 'none' : 'flex');
+    document.querySelectorAll('.price-annual').forEach(el=>el.style.display = annual ? 'flex' : 'none');
+  });
+});
+</script>
+</body>
+</html>
