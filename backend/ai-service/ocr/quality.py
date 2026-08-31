@@ -1,5 +1,7 @@
 """Deterministic OCR quality and receipt validation heuristics."""
 
+from __future__ import annotations
+
 import re
 from typing import Any
 

@@ -53,33 +53,36 @@ export function generateToken(userId: string): string {
 export async function registerUser(data: RegisterData): Promise<AuthResponse> {
   const { name, email, password } = data;
 
-  // Check if user already exists
-  const existingUser = await User.findOne({ email: email.toLowerCase() });
-  if (existingUser) {
-    throw new Error('Email already registered');
+  try {
+    // Create new user (password will be hashed by pre-save middleware)
+    // Rely on MongoDB unique constraint to prevent race conditions
+    const user = await User.create({
+      name,
+      email: email.toLowerCase(),
+      password,
+    });
+
+    // Generate JWT token
+    const token = generateToken(user._id.toString());
+
+    // Return user data without password
+    return {
+      user: {
+        id: user._id.toString(),
+        name: user.name,
+        email: user.email,
+        createdAt: user.createdAt,
+        updatedAt: user.updatedAt,
+      },
+      token,
+    };
+  } catch (error: unknown) {
+    // Handle MongoDB duplicate key error (race condition or concurrent requests)
+    if (error instanceof Error && 'code' in error && error.code === 11000) {
+      throw new Error('Email already registered');
+    }
+    throw error;
   }
-
-  // Create new user (password will be hashed by pre-save middleware)
-  const user = await User.create({
-    name,
-    email: email.toLowerCase(),
-    password,
-  });
-
-  // Generate JWT token
-  const token = generateToken(user._id.toString());
-
-  // Return user data without password
-  return {
-    user: {
-      id: user._id.toString(),
-      name: user.name,
-      email: user.email,
-      createdAt: user.createdAt,
-      updatedAt: user.updatedAt,
-    },
-    token,
-  };
 }
 
 /**

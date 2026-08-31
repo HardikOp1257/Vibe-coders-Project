@@ -4,8 +4,11 @@ FastAPI microservice for receipt image OCR extraction.
 """
 
 import os
+import shutil
+from datetime import datetime
+from typing import Dict, Any
 
-from fastapi import FastAPI, File, UploadFile, HTTPException
+from fastapi import FastAPI, File, UploadFile, HTTPException, Request
 from fastapi.responses import JSONResponse
 
 from ocr.extractor import (
@@ -21,12 +24,58 @@ app = FastAPI(
 )
 
 PORT = int(os.getenv("OCR_PORT", "8000"))
+MAX_FILE_SIZE = int(os.getenv("OCR_MAX_FILE_SIZE", str(5 * 1024 * 1024)))
+
+
+def check_tesseract_available() -> bool:
+    """Check if tesseract-ocr is installed and available."""
+    return shutil.which("tesseract") is not None
+
+
+def get_tesseract_version() -> str | None:
+    """Get installed tesseract version."""
+    import subprocess
+    try:
+        result = subprocess.run(["tesseract", "--version"], capture_output=True, text=True, timeout=5)
+        return result.stdout.split('\n')[0] if result.returncode == 0 else None
+    except Exception:
+        return None
+
+
+@app.middleware("http")
+async def limit_upload_size(request: Request, call_next):
+    """Middleware to enforce request size limits on OCR endpoints."""
+    if request.method == "POST" and "/ocr" in request.url.path:
+        content_length = request.headers.get("content-length")
+        if content_length and int(content_length) > MAX_FILE_SIZE:
+            return JSONResponse(
+                status_code=413,
+                content={
+                    "code": "FILE_TOO_LARGE",
+                    "message": f"File exceeds maximum size of {MAX_FILE_SIZE} bytes"
+                }
+            )
+    return await call_next(request)
 
 
 @app.get("/health")
-async def health():
-    """Health check endpoint."""
-    return {"success": True, "message": "OCR service is running"}
+async def health() -> Dict[str, Any]:
+    """Health check endpoint with service status and dependencies."""
+    tesseract_available = check_tesseract_available()
+    tesseract_version = get_tesseract_version() if tesseract_available else None
+    
+    return {
+        "success": True,
+        "service": "ocr",
+        "version": "1.0.0",
+        "timestamp": datetime.now().isoformat(),
+        "dependencies": {
+            "tesseract": {
+                "available": tesseract_available,
+                "version": tesseract_version
+            }
+        }
+    }
 
 
 @app.post("/ocr/extract")
@@ -71,4 +120,10 @@ async def ocr_extract(image: UploadFile = File(...)):
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run("main:app", host="0.0.0.0", port=PORT, reload=True)
+    # Validate tesseract at startup
+    if not check_tesseract_available():
+        raise RuntimeError("FATAL: tesseract-ocr is not installed. Install with: apt-get install tesseract-ocr")
+
+    # Run without reload in any environment (reload is for development, handled by Dockerfile)
+    uvicorn.run("main:app", host="0.0.0.0", port=PORT)
+

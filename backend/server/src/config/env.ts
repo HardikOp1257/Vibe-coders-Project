@@ -10,7 +10,12 @@ dotenv.config();
 function requireEnv(key: string): string {
   const value = process.env[key];
   if (!value) {
-    throw new Error(`Missing required environment variable: ${key}`);
+    const guidance: Record<string, string> = {
+      'MONGO_URI': 'MongoDB connection URL (e.g., mongodb://localhost:27017/carbontrack)',
+      'JWT_SECRET': 'Secret key for JWT signing (use a strong random string in production)',
+    };
+    const hint = guidance[key] || 'Check .env.example for reference';
+    throw new Error(`Missing required environment variable: ${key}\nGuidance: ${hint}\nFix: Add to .env file or set as environment variable`);
   }
   return value;
 }
@@ -48,4 +53,16 @@ export const env = {
     'image/jpg',
     'image/png',
   ]),
+  FRONTEND_URL: process.env['FRONTEND_URL'] ?? 'http://localhost:3000',
 };
+
+// Validate critical configuration at startup
+if (env.NODE_ENV === 'production') {
+  if (env.JWT_SECRET === 'change_this_secret_in_production') {
+    throw new Error('FATAL: JWT_SECRET not changed for production. Set a strong secret in .env');
+  }
+  if (env.OCR_SERVICE_URL === 'http://localhost:8000') {
+    throw new Error('FATAL: OCR_SERVICE_URL points to localhost in production. Update in .env');
+  }
+}
+

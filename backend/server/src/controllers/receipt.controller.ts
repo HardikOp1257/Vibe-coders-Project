@@ -237,17 +237,54 @@ export async function getAll(req: Request, res: Response): Promise<void> {
     const page = parsePositiveInteger(req.query.page, 1);
     const limit = parsePositiveInteger(req.query.limit, 10);
 
-    // Parse filter parameters
+    // Parse filter parameters with date range validation
     const category = req.query.category as string | undefined;
     const startDate = req.query.startDate
       ? new Date(req.query.startDate as string)
       : undefined;
     const endDate = req.query.endDate ? new Date(req.query.endDate as string) : undefined;
 
-    if ((startDate && Number.isNaN(startDate.getTime())) || (endDate && Number.isNaN(endDate.getTime()))) {
+    // Validate date parameters
+    if (startDate && Number.isNaN(startDate.getTime())) {
       res.status(400).json({
         success: false,
-        message: 'startDate and endDate must be valid dates',
+        message: 'startDate must be a valid date (YYYY-MM-DD format)',
+      });
+      return;
+    }
+
+    if (endDate && Number.isNaN(endDate.getTime())) {
+      res.status(400).json({
+        success: false,
+        message: 'endDate must be a valid date (YYYY-MM-DD format)',
+      });
+      return;
+    }
+
+    // Validate date ranges
+    const now = new Date();
+    const maxPastDate = new Date(now.getFullYear() - 100, now.getMonth(), now.getDate());
+
+    if (startDate && startDate > now) {
+      res.status(400).json({
+        success: false,
+        message: 'startDate cannot be in the future',
+      });
+      return;
+    }
+
+    if (startDate && startDate < maxPastDate) {
+      res.status(400).json({
+        success: false,
+        message: 'startDate is too far in the past',
+      });
+      return;
+    }
+
+    if (endDate && endDate > now) {
+      res.status(400).json({
+        success: false,
+        message: 'endDate cannot be in the future',
       });
       return;
     }

@@ -4,3 +4,6 @@ python-multipart==0.0.9
 Pillow==10.4.0
 pytesseract==0.3.10
 pytest==8.3.3
+
+# Python version requirement
+# python >= 3.9

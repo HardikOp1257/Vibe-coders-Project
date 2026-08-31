@@ -1,5 +1,7 @@
 """Deterministic receipt analytics metadata for downstream consumers."""
 
+from __future__ import annotations
+
 import re
 from typing import Any
 

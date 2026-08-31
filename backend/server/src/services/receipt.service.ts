@@ -191,12 +191,13 @@ export async function getUserReceipts(
     .skip((page - 1) * limit)
     .limit(limit);
 
-  // Calculate total carbon footprint for all receipts
-  const allReceipts = await Receipt.find(query);
-  const totalCarbonFootprint = allReceipts.reduce(
-    (sum, receipt) => sum + receipt.totalCarbonFootprint,
-    0
-  );
+  // Calculate total carbon footprint using aggregation (more efficient than fetching all)
+  const aggregationResult = await Receipt.aggregate([
+    { $match: query },
+    { $group: { _id: null, totalCarbonFootprint: { $sum: '$totalCarbonFootprint' } } }
+  ]);
+
+  const totalCarbonFootprint = aggregationResult.length > 0 ? aggregationResult[0].totalCarbonFootprint : 0;
 
   return {
     receipts,

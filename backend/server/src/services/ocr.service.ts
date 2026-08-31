@@ -57,14 +57,13 @@ export async function extractReceiptFromImage(
   const blob = new Blob([buffer], { type: mimeType });
   formData.append('image', blob, originalName);
 
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), env.OCR_TIMEOUT_MS);
-
+  const timeoutMs = Math.min(env.OCR_TIMEOUT_MS, 60000); // Cap at 60 seconds
+  
   try {
     const response = await fetch(`${env.OCR_SERVICE_URL}/ocr/extract`, {
       method: 'POST',
       body: formData,
-      signal: controller.signal,
+      signal: AbortSignal.timeout(timeoutMs),
     });
 
     let body: OcrApiResponse;
@@ -128,8 +127,6 @@ export async function extractReceiptFromImage(
       503,
       'OCR_SERVICE_UNAVAILABLE'
     );
-  } finally {
-    clearTimeout(timeout);
   }
 }
 

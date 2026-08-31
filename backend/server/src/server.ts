@@ -16,8 +16,30 @@ async function bootstrap(): Promise<void> {
     await connectDatabase();
 
     // Step 2: Start listening for HTTP requests
-    app.listen(env.PORT, () => {
+    const server = app.listen(env.PORT, () => {
       console.log(`CarbonTrack API running on port ${env.PORT}`);
+    });
+
+    // Step 3: Graceful shutdown on SIGTERM
+    process.on('SIGTERM', () => {
+      console.log('SIGTERM received. Shutting down gracefully...');
+      server.close(() => {
+        console.log('Server closed');
+        process.exit(0);
+      });
+      // Force exit after 30 seconds
+      setTimeout(() => {
+        console.error('Forced shutdown after 30 second timeout');
+        process.exit(1);
+      }, 30000);
+    });
+
+    process.on('SIGINT', () => {
+      console.log('SIGINT received. Shutting down gracefully...');
+      server.close(() => {
+        console.log('Server closed');
+        process.exit(0);
+      });
     });
   } catch (error) {
     // Log startup failures clearly before exiting

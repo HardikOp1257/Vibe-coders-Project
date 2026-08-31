@@ -179,8 +179,9 @@ export function validateAndNormalizeOcrData(raw: unknown): NormalizedReceiptData
         : 'other';
 
       items.push({ name, quantity, quantityEstimated, price, category });
-    } catch {
-      // Ignore malformed rows while preserving valid receipt items.
+    } catch (error) {
+      // Log skipped items for debugging
+      console.warn(`[OCR Validator] Skipped invalid item at index ${index}:`, error instanceof Error ? error.message : String(error));
     }
   }
 
