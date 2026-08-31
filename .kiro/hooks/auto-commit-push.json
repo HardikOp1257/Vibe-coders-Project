@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Auto-commit and push on file save",
+      "trigger": "PostFileSave",
+      "description": "Automatically commit and push changes to backend files whenever you save them",
+      "matcher": "backend|BACKEND",
+      "action": {
+        "type": "command",
+        "command": "powershell -Command \"\n$filePath = '${{ event.filePath }}'\n$gitDir = Split-Path -Parent (git -C '$(pwd)' rev-parse --git-dir)\n\n# Only commit if file is in backend directories\nif ($filePath -match 'backend|BACKEND') {\n  try {\n    git add '$filePath' 2>$null\n    $status = git status --porcelain\n    \n    if ($status) {\n      $fileName = Split-Path -Leaf '$filePath'\n      $timestamp = Get-Date -Format 'yyyy-MM-dd HH:mm:ss'\n      git commit -m \\\"update: $fileName - $timestamp\\\" 2>$null\n      git push -u origin Backend-Dev 2>$null\n      Write-Output \\\"✓ Committed and pushed: $fileName\\\"\n    }\n  } catch {\n    Write-Output \\\"✗ Error: $_\\\"\n  }\n}\n\"",
+        "timeout": 30
+      }
+    }
+  ]
+}
