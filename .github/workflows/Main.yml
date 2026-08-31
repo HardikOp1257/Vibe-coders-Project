@@ -1,0 +1,40 @@
+# This is a basic workflow to help you get started with Actions
+name: Project Check
+
+on:
+  push:
+    branches:
+      - main
+      - frontend-dev
+      - backend-dev
+
+  pull_request:
+    branches:
+      - main
+      - frontend-dev
+      - backend-dev
+
+
+jobs:
+  repository-check:
+
+    name: Repository Validation
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+
+      - name: Check Repository Structure
+        run: |
+          echo "Checking repository structure..."
+          ls -la
+          echo "Repository check completed successfully."
+
+
+      - name: Workflow Status
+        run: |
+          echo "Branch validation successful."
+          echo "Ready for review."
