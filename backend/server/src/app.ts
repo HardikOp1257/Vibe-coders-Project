@@ -10,6 +10,9 @@ import recommendationRoutes from './routes/recommendation.routes';
 import ecoTipsRoutes from './routes/eco-tips.routes';
 import assistantRoutes from './routes/assistant.routes';
 import { AppError } from './utils/app-error';
+import mongoose from 'mongoose';
+import User from './models/User';
+import Receipt from './models/Receipt';
 
 const app: Application = express();
 
@@ -69,6 +72,43 @@ app.get(['/', '/api'], (_req: Request, res: Response) => {
     },
     frontend: env.FRONTEND_URL,
   });
+});
+
+/**
+ * Database Inspector Endpoint
+ * GET /api/database
+ * Allows viewing database state, collections, users, and receipts in real time
+ */
+app.get('/api/database', async (_req: Request, res: Response) => {
+  try {
+    const states = ['disconnected', 'connected', 'connecting', 'disconnecting'];
+    const dbState = states[mongoose.connection.readyState] || 'unknown';
+    const collections = await mongoose.connection.db?.listCollections().toArray();
+    const users = await User.find({}, '-password').lean();
+    const receipts = await Receipt.find({}).sort({ createdAt: -1 }).lean();
+
+    res.status(200).json({
+      success: true,
+      database: {
+        status: dbState,
+        name: mongoose.connection.name,
+        host: mongoose.connection.host,
+        port: mongoose.connection.port,
+        collections: collections?.map((c) => c.name) || [],
+      },
+      counts: {
+        users: users.length,
+        receipts: receipts.length,
+      },
+      data: {
+        users,
+        receipts,
+      },
+    });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Unknown database error';
+    res.status(500).json({ success: false, error: message });
+  }
 });
 
 /**
