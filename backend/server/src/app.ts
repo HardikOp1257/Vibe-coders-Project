@@ -18,9 +18,17 @@ const app: Application = express();
 // Parse incoming JSON request bodies
 app.use(express.json());
 
-// Enable Cross-Origin Resource Sharing with restricted origins
+// Enable Cross-Origin Resource Sharing
+const allowedOrigins = [env.FRONTEND_URL, 'http://localhost:5173', 'http://localhost:3000', 'http://127.0.0.1:5173'];
 app.use(cors({
-  origin: env.FRONTEND_URL,
+  origin: (origin, callback) => {
+    // allow requests with no origin (like mobile apps, curl, etc.)
+    if (!origin) return callback(null, true);
+    if (allowedOrigins.includes(origin) || env.NODE_ENV !== 'production') {
+      return callback(null, true);
+    }
+    return callback(new Error('Not allowed by CORS'));
+  },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
@@ -38,6 +46,30 @@ app.use((req: Request, res: Response, next: NextFunction) => {
 });
 
 // ─── Routes ───────────────────────────────────────────────────────────────────
+
+/**
+ * API Root Handlers
+ * GET / and GET /api
+ * Returns server information and API status
+ */
+app.get(['/', '/api'], (_req: Request, res: Response) => {
+  res.status(200).json({
+    success: true,
+    message: 'CarbonTrack API is running',
+    version: '1.0.0',
+    endpoints: {
+      health: '/api/health',
+      auth: '/api/auth',
+      receipts: '/api/receipts',
+      dashboard: '/api/dashboard',
+      impact: '/api/impact',
+      recommendations: '/api/recommendations',
+      ecoTips: '/api/eco-tips',
+      assistant: '/api/assistant',
+    },
+    frontend: env.FRONTEND_URL,
+  });
+});
 
 /**
  * Health Check

@@ -58,23 +58,25 @@ async def limit_upload_size(request: Request, call_next):
     return await call_next(request)
 
 
+@app.get("/")
+async def root() -> Dict[str, Any]:
+    """Root endpoint with service information and links."""
+    return {
+        "success": True,
+        "service": "CarbonTrack OCR Service",
+        "message": "OCR service is running",
+        "documentation": "/docs",
+        "health": "/health",
+        "version": "1.0.0",
+    }
+
+
 @app.get("/health")
 async def health() -> Dict[str, Any]:
     """Health check endpoint with service status and dependencies."""
-    tesseract_available = check_tesseract_available()
-    tesseract_version = get_tesseract_version() if tesseract_available else None
-    
     return {
         "success": True,
-        "service": "ocr",
-        "version": "1.0.0",
-        "timestamp": datetime.now().isoformat(),
-        "dependencies": {
-            "tesseract": {
-                "available": tesseract_available,
-                "version": tesseract_version
-            }
-        }
+        "message": "OCR service is running",
     }
 
 

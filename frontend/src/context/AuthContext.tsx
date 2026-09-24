@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { User } from '../types';
+import { User, AuthResponse } from '../types';
 import { authApi, ApiError } from '../services/api';
 
 interface AuthContextType {

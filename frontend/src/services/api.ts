@@ -1,4 +1,5 @@
 import {
+  User,
   AuthResponse,
   DashboardSummary,
   DashboardMonthlyBucket,
