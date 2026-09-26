@@ -1,0 +1,843 @@
+/* =========================================================
+   CARBONTRACK — LOGIN
+========================================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    min-height: 100%;
+}
+
+body {
+    min-height: 100vh;
+
+    font-family:
+        Arial,
+        Helvetica,
+        sans-serif;
+
+    background: #f7faf8;
+
+    color: #26332e;
+
+    line-height: 1.5;
+}
+
+
+/* =========================================================
+   AUTH PAGE
+========================================================= */
+
+.auth-page {
+    min-height: 100vh;
+
+    display: grid;
+
+    grid-template-columns:
+        minmax(400px, 0.92fr)
+        minmax(500px, 1.08fr);
+}
+
+
+/* =========================================================
+   BRAND PANEL
+========================================================= */
+
+.brand-panel {
+    position: relative;
+
+    background:
+        linear-gradient(
+            145deg,
+            #075b3c 0%,
+            #0a6847 50%,
+            #06482f 100%
+        );
+
+    color: #ffffff;
+
+    padding: 48px 8%;
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: space-between;
+
+    overflow: hidden;
+}
+
+.brand-panel::before {
+    content: "";
+
+    position: absolute;
+
+    width: 430px;
+    height: 430px;
+
+    border-radius: 50%;
+
+    border:
+        1px solid
+        rgba(255,255,255,0.09);
+
+    right: -220px;
+    top: -170px;
+}
+
+.brand-panel::after {
+    content: "";
+
+    position: absolute;
+
+    width: 280px;
+    height: 280px;
+
+    border-radius: 50%;
+
+    border:
+        1px solid
+        rgba(255,255,255,0.07);
+
+    left: -170px;
+    bottom: -130px;
+}
+
+
+.brand-content {
+    position: relative;
+
+    z-index: 2;
+}
+
+
+.brand-logo {
+    display: inline-block;
+
+    color: #ffffff;
+
+    text-decoration: none;
+
+    font-size: 25px;
+
+    font-weight: 700;
+
+    letter-spacing: -0.5px;
+
+    transition: all 0.3s ease;
+}
+
+.brand-logo:hover {
+    transform: translateY(-2px);
+
+    text-shadow:
+        0 0 15px
+        rgba(255,255,255,0.24);
+}
+
+
+/* =========================================================
+   BRAND MESSAGE
+========================================================= */
+
+.brand-message {
+    margin-top: 17vh;
+
+    max-width: 540px;
+}
+
+.eyebrow {
+    display: block;
+
+    color:
+        rgba(255,255,255,0.64);
+
+    font-size: 10px;
+
+    font-weight: 800;
+
+    letter-spacing: 1.7px;
+
+    margin-bottom: 11px;
+}
+
+.brand-message h1 {
+    font-size:
+        clamp(38px, 4vw, 58px);
+
+    line-height: 1.08;
+
+    letter-spacing: -1.5px;
+
+    font-weight: 700;
+
+    margin-bottom: 20px;
+}
+
+.brand-message h1 span {
+    display: block;
+
+    color: #cce7d9;
+}
+
+.brand-message p {
+    color:
+        rgba(255,255,255,0.74);
+
+    font-size: 15px;
+
+    line-height: 1.7;
+
+    max-width: 500px;
+}
+
+
+/* =========================================================
+   FEATURES
+========================================================= */
+
+.brand-features {
+    margin-top: 42px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 15px;
+
+    max-width: 500px;
+}
+
+.feature-item {
+    display: flex;
+
+    align-items: center;
+
+    gap: 13px;
+
+    padding: 12px 14px;
+
+    border:
+        1px solid
+        rgba(255,255,255,0.11);
+
+    background:
+        rgba(255,255,255,0.055);
+
+    border-radius: 11px;
+
+    transition:
+        background 0.25s ease,
+        transform 0.25s ease;
+}
+
+.feature-item:hover {
+    background:
+        rgba(255,255,255,0.09);
+
+    transform:
+        translateX(4px);
+}
+
+.feature-icon {
+    width: 36px;
+    height: 36px;
+
+    border-radius: 9px;
+
+    background:
+        rgba(255,255,255,0.12);
+
+    border:
+        1px solid
+        rgba(255,255,255,0.1);
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    color: #e6f5ed;
+
+    font-size: 10px;
+
+    font-weight: 800;
+
+    flex: 0 0 auto;
+}
+
+.feature-item div:last-child {
+    display: flex;
+
+    flex-direction: column;
+}
+
+.feature-item strong {
+    font-size: 12px;
+
+    color: #ffffff;
+
+    margin-bottom: 2px;
+}
+
+.feature-item span {
+    font-size: 11px;
+
+    color:
+        rgba(255,255,255,0.62);
+}
+
+
+/* =========================================================
+   FOOTER
+========================================================= */
+
+.brand-footer {
+    position: relative;
+
+    z-index: 2;
+
+    color:
+        rgba(255,255,255,0.46);
+
+    font-size: 11px;
+}
+
+
+/* =========================================================
+   AUTH PANEL
+========================================================= */
+
+.auth-panel {
+    min-height: 100vh;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    padding: 40px 7%;
+
+    background: #f7faf8;
+}
+
+.auth-box {
+    width: 100%;
+
+    max-width: 480px;
+}
+
+.auth-view[hidden] {
+    display: none;
+}
+
+
+/* =========================================================
+   MOBILE LOGO
+========================================================= */
+
+.mobile-logo {
+    display: none;
+
+    color: #075b3c;
+
+    font-size: 22px;
+
+    font-weight: 700;
+
+    margin-bottom: 30px;
+}
+
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.auth-header {
+    margin-bottom: 25px;
+}
+
+.auth-eyebrow {
+    display: block;
+
+    color: #718078;
+
+    font-size: 10px;
+
+    font-weight: 800;
+
+    letter-spacing: 1.7px;
+
+    margin-bottom: 7px;
+}
+
+.auth-header h2 {
+    color: #183b2e;
+
+    font-size: 31px;
+
+    line-height: 1.2;
+
+    letter-spacing: -0.6px;
+
+    margin-bottom: 7px;
+}
+
+.auth-header p {
+    color: #7a8580;
+
+    font-size: 14px;
+}
+
+
+/* =========================================================
+   FORM
+========================================================= */
+
+.auth-form {
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 16px;
+}
+
+.form-row {
+    display: grid;
+
+    grid-template-columns:
+        1fr 1fr;
+
+    gap: 13px;
+}
+
+.form-group {
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 6px;
+}
+
+.form-group label {
+    color: #46534e;
+
+    font-size: 12px;
+
+    font-weight: 700;
+}
+
+.label-row {
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+}
+
+.password-hint {
+    color: #9aa39f;
+
+    font-size: 10px;
+}
+
+.form-group input {
+    width: 100%;
+
+    height: 45px;
+
+    padding: 0 13px;
+
+    border:
+        1px solid #d5e1db;
+
+    border-radius: 9px;
+
+    background: #ffffff;
+
+    color: #26332e;
+
+    font-family: inherit;
+
+    font-size: 13px;
+
+    outline: none;
+
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.form-group input::placeholder {
+    color: #aab2ae;
+}
+
+.form-group input:hover {
+    border-color: #b9d0c5;
+}
+
+.form-group input:focus {
+    border-color: #75a58d;
+
+    box-shadow:
+        0 0 0 4px
+        rgba(7,91,60,0.07);
+}
+
+.form-group input.input-error {
+    border-color: #bf7068;
+
+    box-shadow:
+        0 0 0 3px
+        rgba(180,75,65,0.07);
+}
+
+
+/* =========================================================
+   PASSWORD
+========================================================= */
+
+.password-wrapper {
+    position: relative;
+}
+
+.password-wrapper input {
+    padding-right: 65px;
+}
+
+.password-toggle {
+    position: absolute;
+
+    right: 8px;
+    top: 50%;
+
+    transform:
+        translateY(-50%);
+
+    border: none;
+
+    background: transparent;
+
+    color: #075b3c;
+
+    cursor: pointer;
+
+    font-size: 11px;
+
+    font-weight: 700;
+
+    padding: 6px;
+}
+
+
+/* =========================================================
+   ERRORS
+========================================================= */
+
+.field-error {
+    display: none;
+
+    color: #a54d45;
+
+    font-size: 10px;
+
+    line-height: 1.35;
+}
+
+.field-error.show {
+    display: block;
+}
+
+
+/* =========================================================
+   TERMS
+========================================================= */
+
+.terms-row {
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: 8px;
+
+    color: #718078;
+
+    font-size: 11px;
+
+    cursor: pointer;
+
+    line-height: 1.45;
+}
+
+.terms-row input {
+    width: 14px;
+    height: 14px;
+
+    accent-color: #075b3c;
+
+    margin-top: 1px;
+
+    cursor: pointer;
+}
+
+
+/* =========================================================
+   BUTTON
+========================================================= */
+
+.auth-button {
+    width: 100%;
+
+    height: 47px;
+
+    border: none;
+
+    border-radius: 9px;
+
+    background: #075b3c;
+
+    color: #ffffff;
+
+    cursor: pointer;
+
+    font-family: inherit;
+
+    font-size: 13px;
+
+    font-weight: 700;
+
+    box-shadow:
+        0 6px 15px
+        rgba(7,91,60,0.16);
+
+    transition:
+        background 0.25s ease,
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.auth-button:hover:not(:disabled) {
+    background: #06482f;
+
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 10px 20px
+        rgba(7,91,60,0.2);
+}
+
+.auth-button:disabled {
+    background: #9eb8ab;
+
+    cursor: not-allowed;
+
+    box-shadow: none;
+}
+
+
+/* =========================================================
+   SWITCH
+========================================================= */
+
+.auth-switch {
+    display: flex;
+
+    justify-content: center;
+
+    align-items: center;
+
+    gap: 5px;
+
+    margin-top: 20px;
+
+    color: #7a8580;
+
+    font-size: 12px;
+}
+
+.auth-switch button {
+    border: none;
+
+    background: transparent;
+
+    color: #075b3c;
+
+    cursor: pointer;
+
+    font-family: inherit;
+
+    font-size: 12px;
+
+    font-weight: 700;
+
+    padding: 0;
+}
+
+.auth-switch button:hover {
+    text-decoration: underline;
+
+    text-underline-offset: 3px;
+}
+
+
+/* =========================================================
+   NOTICE
+========================================================= */
+
+.prototype-notice {
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: 9px;
+
+    margin-top: 24px;
+
+    padding: 11px 12px;
+
+    background: #eef7f2;
+
+    border:
+        1px solid #d9e8e0;
+
+    border-radius: 9px;
+}
+
+.notice-icon {
+    width: 17px;
+    height: 17px;
+
+    border-radius: 50%;
+
+    background: #d7eadf;
+
+    color: #075b3c;
+
+    font-size: 10px;
+
+    font-weight: 800;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    flex: 0 0 auto;
+}
+
+.prototype-notice p {
+    color: #708078;
+
+    font-size: 10px;
+
+    line-height: 1.5;
+}
+
+
+/* =========================================================
+   TOAST
+========================================================= */
+
+.toast {
+    position: fixed;
+
+    left: 50%;
+
+    bottom: 25px;
+
+    transform:
+        translate(-50%, 20px);
+
+    background: #183b2e;
+
+    color: #ffffff;
+
+    padding: 11px 16px;
+
+    border-radius: 8px;
+
+    font-size: 12px;
+
+    box-shadow:
+        0 10px 25px
+        rgba(20,60,45,0.2);
+
+    opacity: 0;
+
+    pointer-events: none;
+
+    transition:
+        opacity 0.25s ease,
+        transform 0.25s ease;
+
+    z-index: 3000;
+
+    max-width: 90vw;
+
+    text-align: center;
+}
+
+.toast.show {
+    opacity: 1;
+
+    transform:
+        translate(-50%, 0);
+}
+
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 950px) {
+
+    .auth-page {
+        grid-template-columns: 1fr;
+    }
+
+    .brand-panel {
+        display: none;
+    }
+
+    .auth-panel {
+        padding: 30px 25px;
+    }
+
+    .mobile-logo {
+        display: block;
+    }
+}
+
+
+@media (max-width: 600px) {
+
+    .auth-panel {
+        padding: 25px 20px;
+    }
+
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .auth-header h2 {
+        font-size: 27px;
+    }
+}
+
+
+@media (max-width: 400px) {
+
+    .auth-panel {
+        padding: 22px 16px;
+    }
+
+    .auth-header h2 {
+        font-size: 25px;
+    }
+}

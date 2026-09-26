@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Analytics | CarbonTrack</title>
+
+    <link rel="stylesheet" href="analytics.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <!-- ================= NAVBAR ================= -->
+
+    <nav class="navbar">
+
+        <div class="logo">
+            🌿 CarbonTrack
+        </div>
+
+        <div class="nav-links">
+            <a href="#">Dashboard</a>
+            <a href="#">Upload</a>
+            <a href="#" class="active">Analytics</a>
+            <a href="#">History</a>
+            <a href="#">Eco Tips</a>
+        </div>
+
+        <div class="profile-icon">
+            ◉
+        </div>
+
+    </nav>
+
+
+    <!-- ================= MAIN CONTENT ================= -->
+
+    <main class="analytics-container">
+
+        <!-- Page Heading -->
+
+        <div class="page-heading">
+
+            <div>
+                <h1>Carbon Analytics</h1>
+
+                <p>
+                    Track and understand your environmental impact
+                </p>
+            </div>
+
+        </div>
+
+
+        <!-- ================= STAT CARDS ================= -->
+
+        <section class="stats">
+
+            <div class="stat-card">
+
+                <span class="stat-label">
+                    TOTAL CO₂
+                </span>
+
+                <h2>24.6 kg</h2>
+
+                <p>This month</p>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <span class="stat-label">
+                    THIS WEEK
+                </span>
+
+                <h2>8.2 kg</h2>
+
+                <p>CO₂ emissions</p>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <span class="stat-label">
+                    CARBON SCORE
+                </span>
+
+                <h2>72</h2>
+
+                <p>Good progress</p>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= CHART SECTION ================= -->
+
+        <section class="chart-card">
+
+            <div class="chart-header">
+
+                <div>
+                    <h2>CO₂ Emission Analysis</h2>
+
+                    <p>
+                        Track your emissions over time
+                    </p>
+                </div>
+
+
+                <!-- SWITCHABLE GRAPH OPTIONS -->
+
+                <div class="chart-buttons">
+
+                    <button
+                        class="chart-btn active"
+                        onclick="changeChart('line', this)">
+                        Line
+                    </button>
+
+                    <button
+                        class="chart-btn"
+                        onclick="changeChart('bar', this)">
+                        Bar
+                    </button>
+
+                    <button
+                        class="chart-btn"
+                        onclick="changeChart('pie', this)">
+                        Pie
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- Graph -->
+
+            <div class="chart-container">
+
+                <canvas id="carbonChart"></canvas>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= LOWER SECTION ================= -->
+
+        <section class="bottom-grid">
+
+
+            <!-- Carbon Summary -->
+
+            <div class="summary-card">
+
+                <h2>Carbon Summary</h2>
+
+                <p class="card-subtitle">
+                    Category-wise contribution
+                </p>
+
+
+                <div class="summary-item">
+
+                    <div class="category-name">
+                        🍴 Food
+                    </div>
+
+                    <strong>45%</strong>
+
+                </div>
+
+
+                <div class="progress-line">
+
+                    <div class="progress-fill food"></div>
+
+                </div>
+
+
+                <div class="summary-item">
+
+                    <div class="category-name">
+                        🚗 Transport
+                    </div>
+
+                    <strong>30%</strong>
+
+                </div>
+
+
+                <div class="progress-line">
+
+                    <div class="progress-fill transport"></div>
+
+                </div>
+
+
+                <div class="summary-item">
+
+                    <div class="category-name">
+                        ⚡ Electronics
+                    </div>
+
+                    <strong>25%</strong>
+
+                </div>
+
+
+                <div class="progress-line">
+
+                    <div class="progress-fill electronics"></div>
+
+                </div>
+
+            </div>
+
+
+            <!-- Goal Progress -->
+
+            <div class="goal-card">
+
+                <h2>Goal Progress</h2>
+
+                <p class="card-subtitle">
+                    Monthly carbon reduction goal
+                </p>
+
+
+                <div class="goal-number">
+                    72%
+                </div>
+
+
+                <div class="goal-bar">
+
+                    <div class="goal-fill"></div>
+
+                </div>
+
+
+                <p class="goal-text">
+                    You're making good progress toward
+                    reducing your carbon footprint.
+                </p>
+
+
+                <button class="details-button">
+                    View Goal Details →
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= ENVIRONMENTAL IMPACT ================= -->
+
+        <section class="impact-card">
+
+            <div>
+
+                <span class="impact-icon">
+                    🌱
+                </span>
+
+                <div>
+
+                    <h2>Environmental Impact</h2>
+
+                    <p>
+                        Your conscious choices are helping
+                        reduce your environmental impact.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="impact-stats">
+
+                <div>
+
+                    <strong>12</strong>
+
+                    <span>
+                        Equivalent trees
+                    </span>
+
+                </div>
+
+
+                <div>
+
+                    <strong>18%</strong>
+
+                    <span>
+                        Reduction
+                    </span>
+
+                </div>
+
+
+                <div>
+
+                    <strong>72</strong>
+
+                    <span>
+                        Carbon score
+                    </span>
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- ================= FOOTER ================= -->
+
+    <footer>
+
+        <div class="footer-logo">
+            🌿 CarbonTrack
+        </div>
+
+        <p>
+            © 2026 CarbonTrack. Consciously tracking
+            for a greener future.
+        </p>
+
+        <div class="footer-links">
+
+            <a href="#">Privacy Policy</a>
+
+            <a href="#">Terms of Service</a>
+
+            <a href="#">Support</a>
+
+        </div>
+
+    </footer>
+
+
+    <!-- ================= JAVASCRIPT ================= -->
+
+    <script>
+
+        /* =====================================
+           CHART DATA
+        ===================================== */
+
+        const emissionData = {
+
+            labels: [
+                "Jan",
+                "Feb",
+                "Mar",
+                "Apr",
+                "May",
+                "Jun"
+            ],
+
+            values: [
+                41,
+                37,
+                44,
+                35,
+                31,
+                27
+            ]
+
+        };
+
+
+        /* =====================================
+           CANVAS
+        ===================================== */
+
+        const canvas =
+            document.getElementById("carbonChart");
+
+
+        /* =====================================
+           CREATE INITIAL LINE CHART
+        ===================================== */
+
+        let carbonChart =
+            createLineChart();
+
+
+        /* =====================================
+           LINE CHART
+        ===================================== */
+
+        function createLineChart() {
+
+            return new Chart(canvas, {
+
+                type: "line",
+
+                data: {
+
+                    labels: emissionData.labels,
+
+                    datasets: [{
+
+                        label: "CO₂ Emissions (kg)",
+
+                        data: emissionData.values,
+
+                        borderWidth: 3,
+
+                        tension: 0.4,
+
+                        fill: true
+
+                    }]
+
+                },
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio: false,
+
+                    scales: {
+
+                        y: {
+
+                            beginAtZero: true
+
+                        }
+
+                    }
+
+                }
+
+            });
+
+        }
+
+
+        /* =====================================
+           BAR CHART
+        ===================================== */
+
+        function createBarChart() {
+
+            return new Chart(canvas, {
+
+                type: "bar",
+
+                data: {
+
+                    labels: emissionData.labels,
+
+                    datasets: [{
+
+                        label: "CO₂ Emissions (kg)",
+
+                        data: emissionData.values,
+
+                        borderWidth: 1
+
+                    }]
+
+                },
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio: false,
+
+                    scales: {
+
+                        y: {
+
+                            beginAtZero: true
+
+                        }
+
+                    }
+
+                }
+
+            });
+
+        }
+
+
+        /* =====================================
+           PIE CHART
+        ===================================== */
+
+        function createPieChart() {
+
+            return new Chart(canvas, {
+
+                type: "pie",
+
+                data: {
+
+                    labels: [
+
+                        "Food",
+
+                        "Transport",
+
+                        "Electronics"
+
+                    ],
+
+                    datasets: [{
+
+                        data: [
+
+                            45,
+
+                            30,
+
+                            25
+
+                        ],
+
+                        borderWidth: 2
+
+                    }]
+
+                },
+
+                options: {
+
+                    responsive: true,
+
+                    maintainAspectRatio: false
+
+                }
+
+            });
+
+        }
+
+
+        /* =====================================
+           SWITCH CHART
+        ===================================== */
+
+        function changeChart(type, button) {
+
+            /* Remove existing chart */
+
+            carbonChart.destroy();
+
+
+            /* Remove active button */
+
+            document
+                .querySelectorAll(".chart-btn")
+                .forEach(function(btn) {
+
+                    btn.classList.remove("active");
+
+                });
+
+
+            /* Activate selected button */
+
+            button.classList.add("active");
+
+
+            /* Create selected chart */
+
+            if (type === "bar") {
+
+                carbonChart =
+                    createBarChart();
+
+            }
+
+            else if (type === "pie") {
+
+                carbonChart =
+                    createPieChart();
+
+            }
+
+            else {
+
+                carbonChart =
+                    createLineChart();
+
+            }
+
+        }
+
+    </script>
+
+</body>
+
+</html>

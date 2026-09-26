@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>CarbonTrack — Profile</title>
+
+    <link
+        rel="stylesheet"
+        href="./Profile.css"
+    >
+</head>
+
+<body>
+
+    <!-- =========================================================
+         NAVBAR
+    ========================================================== -->
+
+    <header class="navbar">
+
+        <a
+            href="../Dashboard/Dashboard.html"
+            class="logo"
+        >
+            CarbonTrack
+        </a>
+
+
+        <nav
+            class="nav-links"
+            aria-label="Main navigation"
+        >
+
+            <a href="../Dashboard/Dashboard.html">
+                Dashboard
+            </a>
+
+            <a href="../Upload/Upload.html">
+                Upload
+            </a>
+
+        </nav>
+
+
+        <div class="nav-actions">
+
+            <a
+                href="./Profile.html"
+                class="profile-icon active"
+                title="Profile"
+                aria-label="Profile"
+            >
+
+                <svg
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                >
+
+                    <path
+                        d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5Z"
+                    ></path>
+
+                </svg>
+
+            </a>
+
+
+            <button
+                class="logout-btn"
+                id="logoutButton"
+                type="button"
+            >
+                Logout
+            </button>
+
+        </div>
+
+    </header>
+
+
+    <!-- =========================================================
+         MAIN PROFILE
+    ========================================================== -->
+
+    <main class="profile-container">
+
+
+        <!-- =====================================================
+             PAGE HEADING
+        ====================================================== -->
+
+        <section class="page-heading">
+
+            <div>
+
+                <span class="eyebrow">
+                    ACCOUNT & PERSONAL INFORMATION
+                </span>
+
+                <h1>
+                    Your Profile
+                </h1>
+
+                <p>
+                    View your CarbonTrack account information and
+                    tracking overview.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+             PROFILE HERO
+        ====================================================== -->
+
+        <section class="profile-hero">
+
+            <div class="avatar-wrapper">
+
+                <div
+                    class="profile-avatar"
+                    id="profileAvatar"
+                >
+                    HS
+                </div>
+
+            </div>
+
+
+            <div class="profile-identity">
+
+                <span class="profile-label">
+                    CARBONTRACK USER
+                </span>
+
+                <h2 id="profileName">
+                    User Name
+                </h2>
+
+                <p id="profileEmail">
+                    user@example.com
+                </p>
+
+                <span
+                    class="account-badge"
+                    id="accountStatus"
+                >
+                    ACTIVE ACCOUNT
+                </span>
+
+            </div>
+
+
+            <div class="hero-actions">
+
+                <a
+                    class="secondary-button"
+                    href="../Dashboard/Dashboard.html"
+                >
+                    ← Dashboard
+                </a>
+
+                <a
+                    class="primary-button"
+                    href="../Upload/Upload.html"
+                >
+                    Upload Receipt
+                </a>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+             PROFILE GRID
+        ====================================================== -->
+
+        <section class="profile-grid">
+
+
+            <!-- =================================================
+                 PERSONAL INFORMATION
+            ================================================== -->
+
+            <article class="profile-card">
+
+                <div class="card-header">
+
+                    <div>
+
+                        <span class="card-eyebrow">
+                            ACCOUNT DETAILS
+                        </span>
+
+                        <h2>
+                            Personal Information
+                        </h2>
+
+                        <p>
+                            Information associated with your
+                            CarbonTrack account.
+                        </p>
+
+                    </div>
+
+                    <div class="card-icon">
+                        01
+                    </div>
+
+                </div>
+
+
+                <div class="information-list">
+
+
+                    <div class="information-row">
+
+                        <div class="information-label">
+                            First Name
+                        </div>
+
+                        <div
+                            class="information-value"
+                            id="firstName"
+                        >
+                            —
+                        </div>
+
+                    </div>
+
+
+                    <div class="information-row">
+
+                        <div class="information-label">
+                            Last Name
+                        </div>
+
+                        <div
+                            class="information-value"
+                            id="lastName"
+                        >
+                            —
+                        </div>
+
+                    </div>
+
+
+                    <div class="information-row">
+
+                        <div class="information-label">
+                            Email Address
+                        </div>
+
+                        <div
+                            class="information-value"
+                            id="emailAddress"
+                        >
+                            —
+                        </div>
+
+                    </div>
+
+
+                    <div class="information-row">
+
+                        <div class="information-label">
+                            Member Since
+                        </div>
+
+                        <div
+                            class="information-value"
+                            id="memberSince"
+                        >
+                            —
+                        </div>
+
+                    </div>
+
+
+                    <div class="information-row">
+
+                        <div class="information-label">
+                            Account Type
+                        </div>
+
+                        <div class="information-value">
+                            Personal
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+
+            <!-- =================================================
+                 SESSION INFORMATION
+            ================================================== -->
+
+            <article class="profile-card">
+
+                <div class="card-header">
+
+                    <div>
+
+                        <span class="card-eyebrow">
+                            AUTHENTICATION
+                        </span>
+
+                        <h2>
+                            Account Session
+                        </h2>
+
+                        <p>
+                            Current frontend authentication status.
+                        </p>
+
+                    </div>
+
+                    <div class="card-icon">
+                        02
+                    </div>
+
+                </div>
+
+
+                <div class="session-panel">
+
+                    <div class="session-status">
+
+                        <span class="session-dot"></span>
+
+                        <div>
+
+                            <strong>
+                                Session Active
+                            </strong>
+
+                            <p>
+                                Your CarbonTrack session is currently active.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="session-details">
+
+                        <div class="session-detail">
+
+                            <span>
+                                AUTH METHOD
+                            </span>
+
+                            <strong>
+                                JWT
+                            </strong>
+
+                        </div>
+
+
+                        <div class="session-detail">
+
+                            <span>
+                                STORAGE
+                            </span>
+
+                            <strong>
+                                Browser Session
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="session-note">
+
+                    <span class="note-icon">
+                        i
+                    </span>
+
+                    <p>
+                        Authentication is currently running as a
+                        frontend prototype. The backend JWT service
+                        will replace this local session later.
+                    </p>
+
+                </div>
+
+            </article>
+
+
+            <!-- =================================================
+                 TRACKING OVERVIEW
+            ================================================== -->
+
+            <article class="profile-card full-width">
+
+                <div class="card-header">
+
+                    <div>
+
+                        <span class="card-eyebrow">
+                            TRACKING OVERVIEW
+                        </span>
+
+                        <h2>
+                            Your CarbonTrack Activity
+                        </h2>
+
+                        <p>
+                            A quick overview of your current tracking data.
+                        </p>
+
+                    </div>
+
+                    <div class="card-icon">
+                        03
+                    </div>
+
+                </div>
+
+
+                <div class="activity-grid">
+
+
+                    <div class="activity-card">
+
+                        <div class="activity-icon">
+                            CO₂
+                        </div>
+
+                        <span>
+                            TOTAL FOOTPRINT
+                        </span>
+
+                        <strong id="totalFootprint">
+                            18.6 kg
+                        </strong>
+
+                        <small>
+                            This month
+                        </small>
+
+                    </div>
+
+
+                    <div class="activity-card">
+
+                        <div class="activity-icon">
+                            REC
+                        </div>
+
+                        <span>
+                            RECEIPTS ANALYZED
+                        </span>
+
+                        <strong id="receiptCount">
+                            24
+                        </strong>
+
+                        <small>
+                            Current records
+                        </small>
+
+                    </div>
+
+
+                    <div class="activity-card">
+
+                        <div class="activity-icon">
+                            AVG
+                        </div>
+
+                        <span>
+                            AVERAGE / RECEIPT
+                        </span>
+
+                        <strong id="averageFootprint">
+                            0.78 kg
+                        </strong>
+
+                        <small>
+                            Estimated CO₂e
+                        </small>
+
+                    </div>
+
+
+                    <div class="activity-card">
+
+                        <div class="activity-icon">
+                            GOAL
+                        </div>
+
+                        <span>
+                            MONTHLY TARGET
+                        </span>
+
+                        <strong>
+                            25 kg
+                        </strong>
+
+                        <small>
+                            Current goal
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </article>
+
+
+            <!-- =================================================
+                 ACCOUNT ACTIONS
+            ================================================== -->
+
+            <article class="profile-card account-actions-card full-width">
+
+                <div class="card-header">
+
+                    <div>
+
+                        <span class="card-eyebrow">
+                            ACCOUNT ACTIONS
+                        </span>
+
+                        <h2>
+                            Manage Account
+                        </h2>
+
+                        <p>
+                            Manage your account security and current session.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <div class="account-actions">
+
+
+                    <!-- CHANGE PASSWORD -->
+
+                    <button
+                        class="action-button"
+                        id="changePasswordButton"
+                        type="button"
+                    >
+
+                        <span class="action-icon">
+                            PW
+                        </span>
+
+                        <span>
+
+                            <strong>
+                                Change Password
+                            </strong>
+
+                            <small>
+                                Update your account password
+                            </small>
+
+                        </span>
+
+                        <b>
+                            →
+                        </b>
+
+                    </button>
+
+
+                    <!-- LOGOUT -->
+
+                    <button
+                        class="action-button logout-action"
+                        id="profileLogoutButton"
+                        type="button"
+                    >
+
+                        <span class="action-icon">
+                            ↪
+                        </span>
+
+                        <span>
+
+                            <strong>
+                                Logout
+                            </strong>
+
+                            <small>
+                                End your current session
+                            </small>
+
+                        </span>
+
+                        <b>
+                            →
+                        </b>
+
+                    </button>
+
+                </div>
+
+            </article>
+
+
+        </section>
+
+    </main>
+
+
+    <!-- =========================================================
+         FOOTER
+    ========================================================== -->
+
+    <footer>
+
+        <div>
+
+            <div class="footer-logo">
+                CarbonTrack
+            </div>
+
+            <p>
+                Understand your purchases. Track your impact.
+            </p>
+
+        </div>
+
+    </footer>
+
+
+    <!-- =========================================================
+         CHANGE PASSWORD MODAL
+    ========================================================== -->
+
+    <div
+        class="modal-overlay"
+        id="passwordModal"
+        hidden
+    >
+
+        <section
+            class="password-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="passwordModalTitle"
+        >
+
+            <button
+                class="modal-close"
+                id="closePasswordModal"
+                type="button"
+                aria-label="Close"
+            >
+                ×
+            </button>
+
+
+            <div class="modal-icon">
+                PW
+            </div>
+
+
+            <span class="modal-eyebrow">
+                ACCOUNT SECURITY
+            </span>
+
+
+            <h2 id="passwordModalTitle">
+                Change Password
+            </h2>
+
+
+            <p class="modal-description">
+                Enter your current password and choose a new
+                password for your CarbonTrack account.
+            </p>
+
+
+            <form
+                id="changePasswordForm"
+                novalidate
+            >
+
+
+                <div class="modal-field">
+
+                    <label for="currentPassword">
+                        Current Password
+                    </label>
+
+                    <input
+                        type="password"
+                        id="currentPassword"
+                        autocomplete="current-password"
+                        placeholder="Enter current password"
+                    >
+
+                    <small
+                        class="modal-error"
+                        id="currentPasswordError"
+                    ></small>
+
+                </div>
+
+
+                <div class="modal-field">
+
+                    <label for="newPassword">
+                        New Password
+                    </label>
+
+                    <input
+                        type="password"
+                        id="newPassword"
+                        autocomplete="new-password"
+                        placeholder="Minimum 6 characters"
+                    >
+
+                    <small
+                        class="modal-error"
+                        id="newPasswordError"
+                    ></small>
+
+                </div>
+
+
+                <div class="modal-field">
+
+                    <label for="confirmNewPassword">
+                        Confirm New Password
+                    </label>
+
+                    <input
+                        type="password"
+                        id="confirmNewPassword"
+                        autocomplete="new-password"
+                        placeholder="Re-enter new password"
+                    >
+
+                    <small
+                        class="modal-error"
+                        id="confirmNewPasswordError"
+                    ></small>
+
+                </div>
+
+
+                <div class="modal-actions">
+
+                    <button
+                        class="modal-secondary"
+                        id="cancelPasswordButton"
+                        type="button"
+                    >
+                        Cancel
+                    </button>
+
+                    <button
+                        class="modal-primary"
+                        id="savePasswordButton"
+                        type="submit"
+                    >
+                        Update Password
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+    </div>
+
+
+    <!-- =========================================================
+         TOAST
+    ========================================================== -->
+
+    <div
+        class="toast"
+        id="toast"
+        role="status"
+        aria-live="polite"
+    ></div>
+
+
+    <script src="./Profile.js"></script>
+
+</body>
+
+</html>

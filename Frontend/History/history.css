@@ -1,0 +1,713 @@
+/* =========================================================
+   CARBONTRACK — HISTORY
+   Futuristic Eco-Tech Theme
+   Component: History only
+========================================================= */
+
+
+/* =========================================================
+   GLOBAL
+========================================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f7faf8;
+    color: #26332e;
+    min-height: 100vh;
+    line-height: 1.5;
+    overflow-x: hidden;
+}
+
+
+/* =========================================================
+   MAIN CONTAINER
+========================================================= */
+
+.history-container {
+    width: 86%;
+    max-width: 1250px;
+
+    margin: auto;
+
+    padding: 52px 0 60px;
+
+    position: relative;
+}
+
+
+/* Soft background glow */
+
+.history-container::before {
+    content: "";
+
+    position: absolute;
+
+    width: 320px;
+    height: 320px;
+
+    border-radius: 50%;
+
+    background: rgba(95, 170, 130, 0.08);
+
+    filter: blur(70px);
+
+    top: 0;
+    right: -160px;
+
+    pointer-events: none;
+}
+
+
+/* =========================================================
+   PAGE HEADER
+========================================================= */
+
+.page-header {
+    position: relative;
+
+    background: #ffffff;
+
+    padding: 30px;
+
+    border-radius: 16px;
+
+    border: 1px solid #dce6e1;
+
+    margin-bottom: 26px;
+
+    box-shadow:
+        0 5px 20px rgba(20, 60, 45, 0.05);
+
+    overflow: hidden;
+
+    transition:
+        box-shadow 0.3s ease,
+        border-color 0.3s ease;
+}
+
+
+/* Green futuristic accent */
+
+.page-header::before {
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 65px;
+    height: 3px;
+
+    background: #075b3c;
+
+    border-radius: 0 0 6px 0;
+
+    transition: width 0.3s ease;
+}
+
+.page-header:hover {
+    border-color: #c4ddd1;
+
+    box-shadow:
+        0 9px 28px rgba(20, 60, 45, 0.08);
+}
+
+.page-header:hover::before {
+    width: 110px;
+}
+
+.page-header h1 {
+    color: #183b2e;
+
+    font-size: 38px;
+
+    font-weight: 700;
+
+    margin-bottom: 7px;
+
+    letter-spacing: -0.7px;
+}
+
+.page-header p {
+    color: #718078;
+
+    font-size: 16px;
+}
+
+
+/* =========================================================
+   DIVIDER
+========================================================= */
+
+.divider {
+    height: 1px;
+
+    background: #dce6e1;
+
+    margin: 24px 0;
+}
+
+
+/* =========================================================
+   SEARCH SECTION
+========================================================= */
+
+.search-section {
+    position: relative;
+
+    background: #ffffff;
+
+    padding: 29px;
+
+    border-radius: 16px;
+
+    border: 1px solid #dce6e1;
+
+    margin-bottom: 26px;
+
+    box-shadow:
+        0 5px 20px rgba(20, 60, 45, 0.05);
+
+    overflow: hidden;
+
+    transition:
+        box-shadow 0.3s ease,
+        border-color 0.3s ease;
+}
+
+
+/* Left accent */
+
+.search-section::before {
+    content: "";
+
+    position: absolute;
+
+    left: 0;
+    top: 0;
+
+    width: 4px;
+    height: 55px;
+
+    background: #075b3c;
+
+    border-radius: 0 0 8px 0;
+}
+
+.search-section:hover {
+    border-color: #c4ddd1;
+
+    box-shadow:
+        0 9px 26px rgba(20, 60, 45, 0.07);
+}
+
+.search-section h2 {
+    color: #26332e;
+
+    font-size: 21px;
+
+    margin-bottom: 17px;
+
+    letter-spacing: -0.2px;
+}
+
+
+/* =========================================================
+   SEARCH BOX
+========================================================= */
+
+.search-box {
+    display: flex;
+
+    gap: 10px;
+}
+
+.search-box input {
+    flex: 1;
+
+    padding: 13px 16px;
+
+    border: 1px solid #cbd8d2;
+
+    border-radius: 9px;
+
+    background: #ffffff;
+
+    color: #26332e;
+
+    font-size: 14px;
+
+    outline: none;
+
+    transition:
+        border-color 0.25s ease,
+        box-shadow 0.25s ease,
+        background 0.25s ease;
+}
+
+.search-box input::placeholder {
+    color: #8a9690;
+}
+
+.search-box input:hover {
+    border-color: #a9c5b8;
+
+    background: #fbfdfc;
+}
+
+.search-box input:focus {
+    border-color: #075b3c;
+
+    box-shadow:
+        0 0 0 3px rgba(7, 91, 60, 0.08);
+
+    background: #ffffff;
+}
+
+
+/* =========================================================
+   SEARCH BUTTON
+========================================================= */
+
+.search-box button {
+    padding: 13px 23px;
+
+    background: #075b3c;
+
+    color: #ffffff;
+
+    border: none;
+
+    border-radius: 9px;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background 0.25s ease,
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.search-box button:hover {
+    background: #06482f;
+
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 6px 14px rgba(7, 91, 60, 0.20);
+}
+
+.search-box button:active {
+    transform: scale(0.97);
+}
+
+
+/* =========================================================
+   RECEIPT SECTION
+========================================================= */
+
+.receipt-section {
+    position: relative;
+
+    background: #ffffff;
+
+    border-radius: 16px;
+
+    padding: 18px;
+
+    border: 1px solid #dce6e1;
+
+    box-shadow:
+        0 5px 20px rgba(20, 60, 45, 0.05);
+
+    overflow: hidden;
+
+    transition:
+        box-shadow 0.3s ease,
+        border-color 0.3s ease;
+}
+
+.receipt-section:hover {
+    border-color: #cbded5;
+
+    box-shadow:
+        0 8px 25px rgba(20, 60, 45, 0.07);
+}
+
+
+/* =========================================================
+   RECEIPT HEADER
+========================================================= */
+
+.receipt-header {
+    display: grid;
+
+    grid-template-columns:
+        1.5fr 1.2fr 1.2fr 1fr;
+
+    gap: 20px;
+
+    align-items: center;
+
+    padding: 17px 22px;
+
+    background:
+        linear-gradient(
+            90deg,
+            #eef7f2,
+            #f5faf7
+        );
+
+    border: 1px solid #d4e7dd;
+
+    border-radius: 11px;
+
+    color: #075b3c;
+
+    font-size: 13px;
+
+    font-weight: 700;
+
+    letter-spacing: 0.2px;
+}
+
+
+/* =========================================================
+   RECEIPT ROW
+========================================================= */
+
+.receipt-row {
+    position: relative;
+
+    display: grid;
+
+    grid-template-columns:
+        1.5fr 1.2fr 1.2fr 1fr;
+
+    gap: 20px;
+
+    align-items: center;
+
+    padding: 22px;
+
+    background: #ffffff;
+
+    border-bottom: 1px solid #e2e9e5;
+
+    color: #46534e;
+
+    font-size: 14px;
+
+    transition:
+        background 0.25s ease,
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.receipt-row:last-child {
+    border-bottom: none;
+}
+
+
+/* Small hover indicator */
+
+.receipt-row::before {
+    content: "";
+
+    position: absolute;
+
+    left: 0;
+    top: 12px;
+    bottom: 12px;
+
+    width: 3px;
+
+    background: #075b3c;
+
+    border-radius: 0 5px 5px 0;
+
+    transform: scaleY(0);
+
+    transition: transform 0.25s ease;
+}
+
+.receipt-row:hover {
+    background: #f5faf7;
+
+    transform: translateX(4px);
+
+    box-shadow:
+        0 4px 12px rgba(20, 60, 45, 0.05);
+}
+
+.receipt-row:hover::before {
+    transform: scaleY(1);
+}
+
+
+/* =========================================================
+   RECEIPT NAME
+========================================================= */
+
+.receipt-name {
+    font-weight: 600;
+
+    color: #263f34;
+
+    transition: color 0.2s ease;
+}
+
+.receipt-row:hover .receipt-name {
+    color: #075b3c;
+}
+
+
+/* =========================================================
+   CARBON VALUE
+========================================================= */
+
+.carbon {
+    color: #075b3c;
+
+    font-weight: 700;
+
+    transition: transform 0.2s ease;
+}
+
+.receipt-row:hover .carbon {
+    transform: scale(1.03);
+}
+
+
+/* =========================================================
+   VIEW DETAILS BUTTON
+========================================================= */
+
+.details-btn {
+    background: #075b3c;
+
+    color: #ffffff;
+
+    border: none;
+
+    padding: 10px 16px;
+
+    border-radius: 8px;
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background 0.25s ease,
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+.details-btn:hover {
+    background: #06482f;
+
+    transform: translateY(-2px);
+
+    box-shadow:
+        0 5px 12px rgba(7, 91, 60, 0.18);
+}
+
+.details-btn:active {
+    transform: scale(0.96);
+}
+
+
+/* =========================================================
+   SCROLLBAR
+========================================================= */
+
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f5f3;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #a5beb1;
+
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #075b3c;
+}
+
+
+/* =========================================================
+   TEXT SELECTION
+========================================================= */
+
+::selection {
+    background: #075b3c;
+
+    color: #ffffff;
+}
+
+
+/* =========================================================
+   RESPONSIVE — TABLET
+========================================================= */
+
+@media (max-width: 900px) {
+
+    .history-container {
+        width: 92%;
+    }
+
+    .receipt-header {
+        grid-template-columns:
+            1.5fr 1fr 1fr 1fr;
+
+        gap: 12px;
+
+        font-size: 12px;
+    }
+
+    .receipt-row {
+        grid-template-columns:
+            1.5fr 1fr 1fr 1fr;
+
+        gap: 12px;
+
+        padding: 20px 15px;
+    }
+
+}
+
+
+/* =========================================================
+   RESPONSIVE — MOBILE
+========================================================= */
+
+@media (max-width: 800px) {
+
+    .receipt-header {
+        display: none;
+    }
+
+    .receipt-row {
+        grid-template-columns: 1fr;
+
+        gap: 10px;
+
+        padding: 20px;
+
+        border: 1px solid #dce6e1;
+
+        border-radius: 12px;
+
+        margin-bottom: 12px;
+
+        background: #ffffff;
+    }
+
+    .receipt-row:last-child {
+        border-bottom: 1px solid #dce6e1;
+    }
+
+    .search-box {
+        flex-direction: column;
+    }
+
+    .search-box button {
+        width: 100%;
+    }
+
+}
+
+
+/* =========================================================
+   RESPONSIVE — SMALL MOBILE
+========================================================= */
+
+@media (max-width: 600px) {
+
+    .history-container {
+        width: 92%;
+
+        padding-top: 30px;
+    }
+
+    .page-header {
+        padding: 22px;
+    }
+
+    .page-header h1 {
+        font-size: 30px;
+    }
+
+    .page-header p {
+        font-size: 14px;
+    }
+
+    .search-section {
+        padding: 22px;
+    }
+
+    .search-section h2 {
+        font-size: 19px;
+    }
+
+    .receipt-section {
+        padding: 12px;
+    }
+
+    .receipt-row {
+        padding: 18px;
+    }
+
+}
+
+
+/* =========================================================
+   VERY SMALL SCREENS
+========================================================= */
+
+@media (max-width: 400px) {
+
+    .history-container {
+        width: 94%;
+    }
+
+    .page-header h1 {
+        font-size: 27px;
+    }
+
+    .page-header {
+        padding: 20px;
+    }
+
+    .search-section {
+        padding: 20px;
+    }
+
+    .details-btn {
+        width: 100%;
+    }
+
+}

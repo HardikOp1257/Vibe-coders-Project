@@ -1,0 +1,691 @@
+/* =========================================================
+   CARBONTRACK — ECO TIPS
+   Futuristic Eco-Tech Theme
+   Component: Eco-Tips only
+========================================================= */
+
+
+/* =========================================================
+   GLOBAL
+========================================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f7faf8;
+    color: #26332e;
+    min-height: 100vh;
+    line-height: 1.5;
+    overflow-x: hidden;
+}
+
+
+/* =========================================================
+   MAIN CONTAINER
+========================================================= */
+
+.eco-container {
+    width: 86%;
+    max-width: 1250px;
+
+    margin: auto;
+
+    padding: 52px 0 60px;
+
+    position: relative;
+}
+
+
+/* Soft eco-tech background glow */
+
+.eco-container::before {
+    content: "";
+
+    position: absolute;
+
+    width: 320px;
+    height: 320px;
+
+    border-radius: 50%;
+
+    background: rgba(95, 170, 130, 0.08);
+
+    filter: blur(70px);
+
+    top: 0;
+    right: -160px;
+
+    pointer-events: none;
+}
+
+
+/* =========================================================
+   PAGE HEADER
+========================================================= */
+
+.page-header {
+    position: relative;
+
+    background: #ffffff;
+
+    border-radius: 16px;
+
+    padding: 30px;
+
+    margin-bottom: 26px;
+
+    border: 1px solid #dce6e1;
+
+    box-shadow:
+        0 5px 20px rgba(20, 60, 45, 0.05);
+
+    overflow: hidden;
+
+    transition:
+        box-shadow 0.3s ease,
+        border-color 0.3s ease;
+}
+
+
+/* Futuristic top accent */
+
+.page-header::before {
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 65px;
+    height: 3px;
+
+    background: #075b3c;
+
+    border-radius: 0 0 6px 0;
+
+    transition: width 0.3s ease;
+}
+
+.page-header:hover {
+    border-color: #c4ddd1;
+
+    box-shadow:
+        0 9px 28px rgba(20, 60, 45, 0.08);
+}
+
+.page-header:hover::before {
+    width: 110px;
+}
+
+.page-header h1 {
+    color: #183b2e;
+
+    font-size: 38px;
+
+    font-weight: 700;
+
+    margin-bottom: 7px;
+
+    letter-spacing: -0.7px;
+}
+
+
+/* =========================================================
+   TIP SECTION
+========================================================= */
+
+.tip-section {
+    position: relative;
+
+    background: #ffffff;
+
+    border-radius: 16px;
+
+    padding: 29px;
+
+    margin-bottom: 26px;
+
+    border: 1px solid #dce6e1;
+
+    box-shadow:
+        0 5px 20px rgba(20, 60, 45, 0.05);
+
+    overflow: hidden;
+
+    transition:
+        box-shadow 0.3s ease,
+        border-color 0.3s ease;
+}
+
+.tip-section::before {
+    content: "";
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 4px;
+    height: 65px;
+
+    background: #075b3c;
+
+    border-radius: 0 0 8px 0;
+}
+
+.tip-section:hover {
+    border-color: #c4ddd1;
+
+    box-shadow:
+        0 10px 28px rgba(20, 60, 45, 0.08);
+}
+
+
+/* =========================================================
+   SECTION TITLE
+========================================================= */
+
+.section-title {
+    display: flex;
+
+    align-items: center;
+
+    gap: 13px;
+
+    margin-bottom: 23px;
+}
+
+.section-title h2 {
+    font-size: 21px;
+
+    color: #26332e;
+
+    letter-spacing: -0.2px;
+}
+
+.tip-icon {
+    width: 48px;
+    height: 48px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    background: #eef7f2;
+
+    border: 1px solid #d6e8de;
+
+    border-radius: 12px;
+
+    font-size: 26px;
+
+    transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease;
+}
+
+.tip-section:hover .tip-icon {
+    transform: rotate(-4deg) scale(1.05);
+
+    box-shadow:
+        0 5px 13px rgba(7, 91, 60, 0.10);
+}
+
+
+/* =========================================================
+   TIPS LIST
+========================================================= */
+
+.tips-list {
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 13px;
+}
+
+
+/* =========================================================
+   TIP ITEM
+========================================================= */
+
+.tip-item {
+    position: relative;
+
+    display: flex;
+
+    align-items: center;
+
+    gap: 15px;
+
+    background: #f1f7f4;
+
+    border: 1px solid #d8e8e0;
+
+    border-radius: 11px;
+
+    padding: 16px 18px;
+
+    transition:
+        transform 0.25s ease,
+        background 0.25s ease,
+        border-color 0.25s ease,
+        box-shadow 0.25s ease;
+
+    overflow: hidden;
+}
+
+
+/* Small futuristic accent */
+
+.tip-item::before {
+    content: "";
+
+    position: absolute;
+
+    left: 0;
+    top: 0;
+
+    width: 3px;
+    height: 100%;
+
+    background: #075b3c;
+
+    transform: scaleY(0);
+
+    transform-origin: center;
+
+    transition: transform 0.25s ease;
+}
+
+.tip-item:hover {
+    transform: translateX(6px);
+
+    background: #edf7f2;
+
+    border-color: #bfd9cc;
+
+    box-shadow:
+        0 5px 15px rgba(20, 60, 45, 0.07);
+}
+
+.tip-item:hover::before {
+    transform: scaleY(1);
+}
+
+
+/* =========================================================
+   CHECK ICON
+========================================================= */
+
+.check {
+    flex-shrink: 0;
+
+    width: 32px;
+    height: 32px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 50%;
+
+    background: #ffffff;
+
+    border: 1px solid #cfe2d8;
+
+    color: #075b3c;
+
+    font-size: 17px;
+
+    font-weight: bold;
+
+    transition:
+        transform 0.25s ease,
+        background 0.25s ease;
+}
+
+.tip-item:hover .check {
+    background: #075b3c;
+
+    color: #ffffff;
+
+    transform: scale(1.08);
+}
+
+.tip-item p {
+    font-size: 14px;
+
+    color: #46534e;
+
+    line-height: 1.55;
+}
+
+
+/* =========================================================
+   WEEKLY CHALLENGE
+========================================================= */
+
+.challenge-section {
+    position: relative;
+
+    background:
+        linear-gradient(
+            135deg,
+            #ffffff,
+            #f2f8f5
+        );
+
+    border-radius: 16px;
+
+    padding: 29px;
+
+    border: 1px solid #dce6e1;
+
+    box-shadow:
+        0 5px 20px rgba(20, 60, 45, 0.05);
+
+    overflow: hidden;
+
+    transition:
+        transform 0.3s ease,
+        box-shadow 0.3s ease,
+        border-color 0.3s ease;
+}
+
+
+/* Decorative eco circle */
+
+.challenge-section::after {
+    content: "";
+
+    position: absolute;
+
+    width: 180px;
+    height: 180px;
+
+    border-radius: 50%;
+
+    background: rgba(93, 166, 125, 0.08);
+
+    right: -75px;
+    top: -80px;
+
+    transition: transform 0.4s ease;
+}
+
+.challenge-section:hover {
+    transform: translateY(-4px);
+
+    border-color: #c4ddd1;
+
+    box-shadow:
+        0 10px 28px rgba(20, 60, 45, 0.08);
+}
+
+.challenge-section:hover::after {
+    transform: scale(1.15);
+}
+
+.challenge-section h2 {
+    position: relative;
+    z-index: 2;
+
+    font-size: 21px;
+
+    margin-bottom: 8px;
+
+    color: #26332e;
+}
+
+.challenge-text {
+    position: relative;
+    z-index: 2;
+
+    color: #6f7c75;
+
+    font-size: 14px;
+
+    margin-bottom: 20px;
+
+    max-width: 650px;
+}
+
+
+/* =========================================================
+   CHALLENGE BUTTON
+========================================================= */
+
+#challengeButton {
+    position: relative;
+    z-index: 3;
+
+    background: #075b3c;
+
+    color: #ffffff;
+
+    border: none;
+
+    border-radius: 9px;
+
+    padding: 12px 21px;
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    transition:
+        background 0.25s ease,
+        transform 0.25s ease,
+        box-shadow 0.25s ease;
+}
+
+#challengeButton:hover {
+    background: #06482f;
+
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 7px 16px rgba(7, 91, 60, 0.22);
+}
+
+#challengeButton:active {
+    transform: scale(0.96);
+}
+
+
+/* =========================================================
+   ACCEPTED STATE
+========================================================= */
+
+#challengeButton.accepted {
+    background: #438a69;
+
+    box-shadow:
+        0 5px 13px rgba(67, 138, 105, 0.18);
+}
+
+
+/* =========================================================
+   CHALLENGE MESSAGE
+========================================================= */
+
+#challengeMessage {
+    position: relative;
+    z-index: 3;
+
+    color: #075b3c;
+
+    margin-top: 14px;
+
+    font-size: 13px;
+
+    font-weight: 600;
+
+    animation: messageAppear 0.3s ease;
+}
+
+@keyframes messageAppear {
+
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+}
+
+
+/* =========================================================
+   SCROLLBAR
+========================================================= */
+
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f5f3;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #a5beb1;
+
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #075b3c;
+}
+
+
+/* =========================================================
+   TEXT SELECTION
+========================================================= */
+
+::selection {
+    background: #075b3c;
+
+    color: #ffffff;
+}
+
+
+/* =========================================================
+   RESPONSIVE — TABLET
+========================================================= */
+
+@media (max-width: 900px) {
+
+    .eco-container {
+        width: 92%;
+    }
+
+}
+
+
+/* =========================================================
+   RESPONSIVE — TABLET / MOBILE
+========================================================= */
+
+@media (max-width: 768px) {
+
+    .eco-container {
+        width: 92%;
+
+        padding: 35px 0 45px;
+    }
+
+    .page-header {
+        padding: 23px;
+    }
+
+    .page-header h1 {
+        font-size: 30px;
+    }
+
+    .tip-section,
+    .challenge-section {
+        padding: 23px;
+    }
+
+    .tip-item p {
+        font-size: 14px;
+    }
+
+}
+
+
+/* =========================================================
+   RESPONSIVE — MOBILE
+========================================================= */
+
+@media (max-width: 500px) {
+
+    .eco-container {
+        width: 94%;
+    }
+
+    .page-header {
+        padding: 21px;
+    }
+
+    .page-header h1 {
+        font-size: 27px;
+    }
+
+    .section-title h2,
+    .challenge-section h2 {
+        font-size: 19px;
+    }
+
+    .section-title {
+        gap: 10px;
+    }
+
+    .tip-icon {
+        width: 42px;
+        height: 42px;
+
+        font-size: 23px;
+    }
+
+    .tip-item {
+        align-items: flex-start;
+
+        padding: 14px;
+    }
+
+    .check {
+        width: 29px;
+        height: 29px;
+
+        font-size: 15px;
+    }
+
+    .tip-item p {
+        font-size: 13px;
+    }
+
+    #challengeButton {
+        width: 100%;
+    }
+
+}

@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>CarbonTrack — Upload</title>
+
+    <link
+        rel="stylesheet"
+        href="./Upload.css"
+    >
+
+</head>
+
+<body>
+
+    <!-- =========================================================
+         NAVBAR
+    ========================================================== -->
+
+    <header class="navbar">
+
+        <a
+            href="../Dashboard/Dashboard.html"
+            class="logo"
+        >
+            CarbonTrack
+        </a>
+
+
+        <nav class="nav-links">
+
+            <a href="../Dashboard/Dashboard.html">
+                Dashboard
+            </a>
+
+            <a
+                href="./Upload.html"
+                class="active"
+            >
+                Upload
+            </a>
+
+        </nav>
+
+
+        <div class="nav-actions">
+
+            <a
+                href="../Profile/Profile.html"
+                class="profile-icon"
+                aria-label="Profile"
+                title="Profile"
+            >
+
+                <svg
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                >
+
+                    <path
+                        d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5Z"
+                    ></path>
+
+                </svg>
+
+            </a>
+
+
+            <button
+                class="logout-btn"
+                id="logoutButton"
+            >
+                Logout
+            </button>
+
+        </div>
+
+    </header>
+
+
+    <!-- =========================================================
+         MAIN
+    ========================================================== -->
+
+    <main class="upload-container">
+
+        <section class="page-heading">
+
+            <span class="eyebrow">
+                CARBON FOOTPRINT ANALYSIS
+            </span>
+
+            <h1>
+                Upload your receipt
+            </h1>
+
+            <p>
+                Upload a grocery or shopping receipt and let
+                CarbonTrack process the purchase information.
+            </p>
+
+        </section>
+
+
+        <section class="upload-layout">
+
+
+            <!-- =================================================
+                 UPLOAD CARD
+            ================================================== -->
+
+            <article class="upload-card">
+
+                <div class="card-top">
+
+                    <div>
+
+                        <h2>
+                            Receipt Upload
+                        </h2>
+
+                        <p>
+                            Supported formats: JPG, JPEG, PNG and PDF
+                        </p>
+
+                    </div>
+
+
+                    <div class="step-indicator">
+
+                        <span
+                            class="step active"
+                        >
+                            1
+                        </span>
+
+                        <span class="step-line"></span>
+
+                        <span class="step">
+                            2
+                        </span>
+
+                        <span class="step-line"></span>
+
+                        <span class="step">
+                            3
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- =================================================
+                     DROP ZONE
+                ================================================== -->
+
+                <div
+                    class="drop-zone"
+                    id="dropZone"
+                    tabindex="0"
+                >
+
+                    <div class="upload-visual">
+
+                        <div class="upload-icon">
+
+                            <svg
+                                viewBox="0 0 24 24"
+                                aria-hidden="true"
+                            >
+
+                                <path
+                                    d="M12 16.5a1 1 0 0 1-1-1V6.91l-2.29 2.3a1 1 0 1 1-1.42-1.42l4-4a1 1 0 0 1 1.42 0l4 4a1 1 0 0 1-1.42 1.42L13 6.91v8.59a1 1 0 0 1-1 1ZM5 19.5a1 1 0 0 1 1-1h12a1 1 0 1 1 0 2H6a1 1 0 0 1-1-1Z"
+                                ></path>
+
+                            </svg>
+
+                        </div>
+
+
+                        <h3>
+                            Drag &amp; drop your receipt
+                        </h3>
+
+                        <p>
+                            or
+
+                            <button
+                                type="button"
+                                class="browse-btn"
+                                id="browseButton"
+                            >
+                                browse files
+                            </button>
+
+                        </p>
+
+
+                        <span class="upload-limit">
+                            Maximum file size: 10 MB
+                        </span>
+
+                    </div>
+
+
+                    <input
+                        type="file"
+                        id="fileInput"
+                        accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
+                        hidden
+                    >
+
+                </div>
+
+
+                <!-- =================================================
+                     FILE
+                ================================================== -->
+
+                <div
+                    class="file-preview"
+                    id="filePreview"
+                    hidden
+                >
+
+                    <div
+                        class="file-preview-icon"
+                        id="fileIcon"
+                    >
+                        IMG
+                    </div>
+
+
+                    <div class="file-info">
+
+                        <strong id="fileName">
+                            —
+                        </strong>
+
+                        <span id="fileSize">
+                            —
+                        </span>
+
+                        <div class="file-status">
+
+                            <span class="status-dot"></span>
+
+                            Ready for analysis
+
+                        </div>
+
+                    </div>
+
+
+                    <button
+                        type="button"
+                        class="remove-file"
+                        id="removeFile"
+                    >
+                        ×
+                    </button>
+
+                </div>
+
+
+                <!-- =================================================
+                     IMAGE PREVIEW
+                ================================================== -->
+
+                <div
+                    class="image-preview-wrapper"
+                    id="imagePreviewWrapper"
+                    hidden
+                >
+
+                    <img
+                        id="imagePreview"
+                        src=""
+                        alt="Receipt preview"
+                    >
+
+                </div>
+
+
+                <button
+                    type="button"
+                    class="analyze-button"
+                    id="analyzeButton"
+                    disabled
+                >
+                    <span class="analyze-icon">
+                        ✦
+                    </span>
+
+                    Analyze Receipt
+                </button>
+
+
+                <p class="privacy-note">
+                    Frontend prototype only. OCR and backend
+                    processing will be connected later.
+                </p>
+
+            </article>
+
+
+            <!-- =================================================
+                 INFO
+            ================================================== -->
+
+            <aside class="info-column">
+
+                <article class="info-card">
+
+                    <div class="info-card-icon">
+                        01
+                    </div>
+
+                    <div>
+
+                        <h3>
+                            Upload
+                        </h3>
+
+                        <p>
+                            Add a clear image or PDF of your shopping
+                            receipt.
+                        </p>
+
+                    </div>
+
+                </article>
+
+
+                <article class="info-card">
+
+                    <div class="info-card-icon">
+                        02
+                    </div>
+
+                    <div>
+
+                        <h3>
+                            OCR Extraction
+                        </h3>
+
+                        <p>
+                            OCR will identify products, quantities
+                            and purchase information.
+                        </p>
+
+                    </div>
+
+                </article>
+
+
+                <article class="info-card">
+
+                    <div class="info-card-icon">
+                        03
+                    </div>
+
+                    <div>
+
+                        <h3>
+                            Carbon Estimate
+                        </h3>
+
+                        <p>
+                            Purchase information will be matched with
+                            carbon-emission data.
+                        </p>
+
+                    </div>
+
+                </article>
+
+
+                <div class="supported-card">
+
+                    <span class="supported-label">
+                        CURRENTLY SUPPORTED
+                    </span>
+
+                    <div class="format-tags">
+
+                        <span>JPG</span>
+                        <span>JPEG</span>
+                        <span>PNG</span>
+                        <span>PDF</span>
+
+                    </div>
+
+                </div>
+
+            </aside>
+
+        </section>
+
+
+        <!-- =====================================================
+             RESULT
+        ====================================================== -->
+
+        <section
+            class="result-section"
+            id="resultSection"
+            hidden
+        >
+
+            <div class="result-heading">
+
+                <div>
+
+                    <span class="eyebrow">
+                        ANALYSIS COMPLETE
+                    </span>
+
+                    <h2>
+                        Receipt analysis
+                    </h2>
+
+                    <p>
+                        Frontend demo output.
+                    </p>
+
+                </div>
+
+                <span class="result-badge">
+                    DEMO RESULT
+                </span>
+
+            </div>
+
+
+            <div class="result-summary">
+
+                <article class="result-total">
+
+                    <span>
+                        ESTIMATED CARBON FOOTPRINT
+                    </span>
+
+                    <strong id="resultCarbon">
+                        0.00 kg
+                    </strong>
+
+                    <small>
+                        CO₂e
+                    </small>
+
+                </article>
+
+
+                <article class="result-stat">
+
+                    <span>
+                        PRODUCTS DETECTED
+                    </span>
+
+                    <strong id="productsDetected">
+                        0
+                    </strong>
+
+                </article>
+
+
+                <article class="result-stat">
+
+                    <span>
+                        RECEIPT TOTAL
+                    </span>
+
+                    <strong id="receiptTotal">
+                        ₹ 0
+                    </strong>
+
+                </article>
+
+            </div>
+
+
+            <article class="extracted-card">
+
+                <div class="extracted-header">
+
+                    <div>
+
+                        <h3>
+                            Extracted purchase items
+                        </h3>
+
+                        <p>
+                            Demo OCR output
+                        </p>
+
+                    </div>
+
+                    <span class="ocr-status">
+                        OCR READY
+                    </span>
+
+                </div>
+
+
+                <div class="table-wrapper">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+
+                                <th>
+                                    Product
+                                </th>
+
+                                <th>
+                                    Category
+                                </th>
+
+                                <th>
+                                    Quantity
+                                </th>
+
+                                <th>
+                                    Estimated CO₂e
+                                </th>
+
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody id="productTableBody"></tbody>
+
+                    </table>
+
+                </div>
+
+            </article>
+
+
+            <div class="result-actions">
+
+                <button
+                    class="secondary-button"
+                    id="analyzeAnotherButton"
+                >
+                    Analyze Another
+                </button>
+
+
+                <a
+                    href="../Dashboard/Dashboard.html"
+                    class="primary-result-button"
+                >
+                    Back to Dashboard →
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <footer>
+
+        <div>
+
+            <div class="footer-logo">
+                CarbonTrack
+            </div>
+
+            <p>
+                Understand your purchases. Track your impact.
+            </p>
+
+        </div>
+    </footer>
+
+
+    <div
+        class="toast"
+        id="toast"
+    ></div>
+
+
+    <script src="./Upload.js"></script>
+
+</body>
+
+</html>
