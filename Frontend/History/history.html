@@ -5,19 +5,73 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Receipt History | Vibe Coders</title>
+    <title>Receipt History | CarbonTrack</title>
 
     <link rel="stylesheet" href="history.css">
 </head>
 
 <body>
 
+
+    <!-- ================= NAVBAR ================= -->
+
+    <nav class="navbar">
+
+        <div class="logo">
+            🌿 CarbonTrack
+        </div>
+
+        <div class="nav-links">
+
+            <!-- Dashboard - Member 2 will add the page -->
+            <a href="#">
+                Dashboard
+            </a>
+
+            <!-- Upload - Member 2 will add the page -->
+            <a href="#">
+                Upload
+            </a>
+
+            <!-- Analytics -->
+            <a href="../analytics/analytics.html">
+                Analytics
+            </a>
+
+            <!-- Current page -->
+            <a href="history.html" class="active">
+                History
+            </a>
+
+            <!-- Eco Tips -->
+            <a href="../eco-tips/eco-tips.html">
+                Eco Tips
+            </a>
+
+        </div>
+
+        <div class="profile-icon">
+            ◉
+        </div>
+
+    </nav>
+
+
+    <!-- ================= HISTORY CONTENT ================= -->
+
     <div class="history-container">
 
         <!-- Page Header -->
         <header class="page-header">
-            <h1>Receipt History</h1>
-            <p>View your previously uploaded receipts and carbon footprint.</p>
+
+            <h1>
+                Receipt History
+            </h1>
+
+            <p>
+                View your previously uploaded receipts and carbon footprint.
+            </p>
+
         </header>
 
 
@@ -28,9 +82,12 @@
         <!-- Search Receipt -->
         <section class="search-section">
 
-            <h2>Search Receipt</h2>
+            <h2>
+                Search Receipt
+            </h2>
 
             <div class="search-box">
+
                 <input
                     type="text"
                     id="searchInput"
@@ -40,6 +97,7 @@
                 <button id="searchButton">
                     Search
                 </button>
+
             </div>
 
         </section>
@@ -50,10 +108,21 @@
 
             <div class="receipt-header">
 
-                <span>Receipt Name</span>
-                <span>Upload Date</span>
-                <span>Carbon Footprint</span>
-                <span>View Details</span>
+                <span>
+                    Receipt Name
+                </span>
+
+                <span>
+                    Upload Date
+                </span>
+
+                <span>
+                    Carbon Footprint
+                </span>
+
+                <span>
+                    View Details
+                </span>
 
             </div>
 
@@ -150,61 +219,10 @@
     </div>
 
 
-    <!-- Search JavaScript -->
-    <script>
+    <!-- ================= SEARCH JAVASCRIPT ================= -->
 
-        const searchInput =
-            document.getElementById("searchInput");
+    <script src="script.js"></script>
 
-        const searchButton =
-            document.getElementById("searchButton");
-
-        const receipts =
-            document.querySelectorAll(".receipt-row");
-
-
-        function searchReceipts() {
-
-            const searchText =
-                searchInput.value.toLowerCase().trim();
-
-
-            receipts.forEach(function (receipt) {
-
-                const receiptName =
-                    receipt
-                        .querySelector(".receipt-name")
-                        .textContent
-                        .toLowerCase();
-
-
-                if (receiptName.includes(searchText)) {
-
-                    receipt.style.display = "grid";
-
-                } else {
-
-                    receipt.style.display = "none";
-
-                }
-
-            });
-
-        }
-
-
-        searchButton.addEventListener(
-            "click",
-            searchReceipts
-        );
-
-
-        searchInput.addEventListener(
-            "keyup",
-            searchReceipts
-        );
-
-    </script>
 
 </body>
 
