@@ -1,0 +1,19 @@
+# Environment secrets
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Dependencies and generated files
+**/node_modules/
+**/.venv/
+**/venv/
+**/__pycache__/
+**/dist/
+*.py[cod]
+*.log
+
+# Nested development archives
+CarbonTrack/backend.zip
