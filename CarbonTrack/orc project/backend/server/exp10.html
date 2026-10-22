@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Auto Background Color Changer</title>
+    <script>
+        const colors = ["lightblue", "lightgreen", "lightpink", "lightyellow", "lavender", "peachpuff"];
+        let index = 0;
+
+        function changeBackgroundColor() {
+            document.body.style.backgroundColor = colors[index];
+            index = (index + 1) % colors.length;
+        }
+
+        window.onload = function() {
+            setInterval(changeBackgroundColor, 5000);
+        };
+    </script>
+</head>
+<body>
+    <h1>Background Color Changes Every 5 Seconds</h1>
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — FORGE/OS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A121C; --bg-2:#0D1826; --panel:#0F1D2E; --panel-2:#122238;
+    --grid-line: rgba(140,180,216,0.06);
+    --accent:#FF9F1C; --accent-dim: rgba(255,159,28,0.15);
+    --trace:#4CD9E0; --trace-dim: rgba(76,217,224,0.15);
+    --text:#E9F1F7; --text-dim:#8FA6BC; --text-faint:#5C7085;
+    --border: rgba(143,182,214,0.16); --radius:6px;
+    --good:#3ECF8E; --warn:#FF9F1C;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    background: linear-gradient(var(--grid-line) 1px, transparent 1px) 0 0/40px 40px,
+                linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) 0 0/40px 40px,
+                var(--bg);
+    color:var(--text); font-family:'Inter',sans-serif; min-height:100vh;
+  }
+  .mono{ font-family:'JetBrains Mono', monospace; }
+  a{ color:inherit; text-decoration:none; }
+  h1,h2,h3{ font-family:'Space Grotesk', sans-serif; letter-spacing:-0.01em; }
+
+  .app{ display:grid; grid-template-columns:240px 1fr; min-height:100vh; }
+  @media (max-width:900px){ .app{ grid-template-columns:1fr; } .sidebar{ display:none; } }
+
+  /* SIDEBAR */
+  .sidebar{ background:var(--bg-2); border-right:1px solid var(--border); padding:22px 16px; display:flex; flex-direction:column; }
+  .logo{ font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:17px; display:flex; align-items:center; gap:8px; padding:0 8px 26px; }
+  .logo .dot{ width:8px; height:8px; background:var(--accent); border-radius:1px; box-shadow:0 0 8px var(--accent); }
+  .navlist{ display:flex; flex-direction:column; gap:2px; }
+  .navlist a{
+    display:flex; align-items:center; gap:12px; padding:11px 12px; border-radius:var(--radius);
+    font-size:14px; color:var(--text-dim); transition:all .15s;
+  }
+  .navlist a .ic{ width:16px; text-align:center; font-family:'JetBrains Mono',monospace; font-size:13px; color:var(--text-faint); }
+  .navlist a:hover{ background:var(--panel); color:var(--text); }
+  .navlist a.active{ background:var(--panel-2); color:var(--trace); border:1px solid var(--border); }
+  .navlist a.active .ic{ color:var(--trace); }
+  .sidebar-footer{ margin-top:auto; padding:14px 12px; border-top:1px solid var(--border); }
+  .plan-badge{ font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--accent); display:block; margin-bottom:6px; }
+  .upgrade-btn{ display:block; text-align:center; font-family:'JetBrains Mono',monospace; font-size:12px; padding:9px; border:1px solid var(--accent); color:var(--accent); border-radius:var(--radius); }
+  .upgrade-btn:hover{ background:var(--accent); color:#0A121C; }
+
+  /* MAIN */
+  main{ padding:32px 40px; max-width:1100px; }
+  @media (max-width:700px){ main{ padding:20px; } }
+  .topbar{ display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:34px; flex-wrap:wrap; gap:16px; }
+  .greeting .eyebrow{ font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--trace); letter-spacing:0.05em; }
+  .greeting h1{ font-size:28px; margin-top:8px; }
+  .greeting p{ color:var(--text-dim); font-size:14px; margin-top:6px; }
+  .streak{ background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:14px 20px; text-align:center; }
+  .streak .n{ font-family:'JetBrains Mono',monospace; font-size:24px; color:var(--accent); font-weight:600; }
+  .streak .l{ font-size:11px; color:var(--text-faint); text-transform:uppercase; letter-spacing:0.05em; margin-top:2px; }
+
+  .grid{ display:grid; grid-template-columns:1.4fr 1fr; gap:20px; }
+  @media (max-width:800px){ .grid{ grid-template-columns:1fr; } }
+
+  .card{ background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:22px; }
+  .card + .card{ margin-top:20px; }
+  .card-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+  .card-head h3{ font-size:15px; }
+  .card-head .tag{ font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--text-faint); }
+
+  /* progress ring */
+  .phase-progress{ display:flex; align-items:center; gap:20px; }
+  .ring{ position:relative; width:88px; height:88px; flex-shrink:0; }
+  .ring svg{ transform:rotate(-90deg); }
+  .ring .pct{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-family:'JetBrains Mono',monospace; font-size:16px; font-weight:600; color:var(--trace); }
+  .phase-progress .info h4{ font-size:15px; margin-bottom:4px; }
+  .phase-progress .info p{ font-size:13px; color:var(--text-dim); }
+
+  /* task list */
+  .task{ display:flex; align-items:center; gap:12px; padding:12px 0; border-top:1px solid var(--border); }
+  .task:first-child{ border-top:none; }
+  .task .box{ width:16px; height:16px; border:1px solid var(--text-faint); border-radius:3px; flex-shrink:0; }
+  .task.done .box{ background:var(--good); border-color:var(--good); position:relative; }
+  .task .label{ font-size:13px; flex:1; }
+  .task.done .label{ color:var(--text-faint); text-decoration:line-through; }
+  .task .type{ font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--text-faint); border:1px solid var(--border); padding:3px 7px; border-radius:3px; }
+
+  /* mentor nudge */
+  .mentor-nudge{ display:flex; gap:12px; }
+  .mentor-nudge .av{ width:32px; height:32px; border-radius:6px; background:var(--trace-dim); display:flex; align-items:center; justify-content:center; color:var(--trace); font-family:'JetBrains Mono',monospace; font-size:13px; flex-shrink:0; }
+  .mentor-nudge p{ font-size:13px; color:var(--text-dim); line-height:1.5; }
+  .mentor-nudge a.reply{ display:inline-block; margin-top:10px; font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--accent); }
+
+  /* stat row */
+  .stat-row{ display:flex; gap:16px; }
+  .stat{ flex:1; background:var(--panel-2); border:1px solid var(--border); border-radius:var(--radius); padding:14px; text-align:center; }
+  .stat .v{ font-family:'JetBrains Mono',monospace; font-size:18px; color:var(--text); font-weight:600; }
+  .stat .l{ font-size:10px; color:var(--text-faint); text-transform:uppercase; letter-spacing:0.04em; margin-top:3px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo"><span class="dot"></span>FORGE<span class="mono" style="color:var(--text-faint)">/OS</span></div>
+    <nav class="navlist">
+      <a href="dashboard.html" class="active"><span class="ic">▣</span>Dashboard</a>
+      <a href="index.html#roadmap"><span class="ic">◈</span>Roadmap</a>
+      <a href="index.html#mentor"><span class="ic">▹</span>AI Mentor</a>
+      <a href="system-design.html"><span class="ic">◇</span>System Design</a>
+      <a href="#"><span class="ic">▤</span>Projects</a>
+      <a href="pricing.html"><span class="ic">$</span>Pricing</a>
+    </nav>
+    <div class="sidebar-footer">
+      <span class="plan-badge mono">FREE PLAN · 3/10 msgs left</span>
+      <a href="pricing.html" class="upgrade-btn mono">UPGRADE →</a>
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div class="greeting">
+        <div class="eyebrow mono">PHASE 02 · CORE CS &amp; DSA</div>
+        <h1>Good morning, Amit.</h1>
+        <p>You're 3 tasks from wrapping week 14. The mentor left one note below.</p>
+      </div>
+      <div class="streak">
+        <div class="n mono">18🔥</div>
+        <div class="l">day streak</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="col">
+        <div class="card">
+          <div class="card-head"><h3>This week's tasks</h3><span class="tag mono">WEEK 14</span></div>
+          <div class="task done"><div class="box"></div><div class="label">Solve 8 sliding-window problems</div><span class="type mono">DSA</span></div>
+          <div class="task done"><div class="box"></div><div class="label">Read: hash map collision strategies</div><span class="type mono">READ</span></div>
+          <div class="task"><div class="box"></div><div class="label">Timed set — 45 min, 3 problems</div><span class="type mono">DRILL</span></div>
+          <div class="task"><div class="box"></div><div class="label">Push refactor of inventory-api repo</div><span class="type mono">PROJECT</span></div>
+          <div class="task"><div class="box"></div><div class="label">Mock interview: behavioral round</div><span class="type mono">INTERVIEW</span></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>Stats</h3><span class="tag mono">LAST 30 DAYS</span></div>
+          <div class="stat-row">
+            <div class="stat"><div class="v mono">142</div><div class="l">Problems solved</div></div>
+            <div class="stat"><div class="v mono">6</div><div class="l">Mock interviews</div></div>
+            <div class="stat"><div class="v mono">3</div><div class="l">Mentor reviews</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="card">
+          <div class="card-head"><h3>Phase progress</h3></div>
+          <div class="phase-progress">
+            <div class="ring">
+              <svg width="88" height="88" viewBox="0 0 88 88">
+                <circle cx="44" cy="44" r="38" fill="none" stroke="var(--panel-2)" stroke-width="8"/>
+                <circle cx="44" cy="44" r="38" fill="none" stroke="var(--trace)" stroke-width="8"
+                  stroke-dasharray="238.7" stroke-dashoffset="83.5" stroke-linecap="round"/>
+              </svg>
+              <div class="pct">65%</div>
+            </div>
+            <div class="info">
+              <h4>Core CS &amp; DSA</h4>
+              <p>Months 3–5 · on pace, projected finish in 11 days</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>Mentor note</h3><span class="tag mono">2H AGO</span></div>
+          <div class="mentor-nudge">
+            <div class="av mono">M</div>
+            <div>
+              <p>Your last 4 sliding-window attempts reset the window instead of shrinking it. I queued a 4-problem drill isolating just that step — do it before tomorrow's timed set.</p>
+              <a href="index.html#mentor" class="reply mono">Open mentor →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+</body>
+</html>

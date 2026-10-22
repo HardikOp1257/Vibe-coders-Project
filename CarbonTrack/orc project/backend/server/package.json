@@ -1,0 +1,44 @@
+{
+  "name": "carbontrack-server",
+  "version": "1.0.0",
+  "description": "CarbonTrack – Personal Carbon Footprint Tracker Backend API",
+  "main": "dist/server.js",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "test:unit": "tsx --test test/*.test.ts"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "carbontrack",
+    "carbon-footprint",
+    "express",
+    "typescript",
+    "mongodb"
+  ],
+  "author": "Amit Chauhan",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^8.4.4",
+    "multer": "^2.2.0"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/multer": "^2.2.0",
+    "@types/node": "^20.14.9",
+    "mongodb-memory-server": "^10.4.3",
+    "tsx": "^4.16.2",
+    "typescript": "^5.5.3"
+  }
+}

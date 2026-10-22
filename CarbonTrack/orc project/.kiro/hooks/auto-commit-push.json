@@ -1,0 +1,17 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Auto-commit and push on file save",
+      "trigger": "PostFileSave",
+      "description": "Disabled to prevent unintended commits and remote pushes",
+      "disabled": true,
+      "matcher": "disabled",
+      "action": {
+        "type": "command",
+        "command": "powershell -Command \"Write-Output 'Auto-commit disabled'\"",
+        "timeout": 5
+      }
+    }
+  ]
+}
